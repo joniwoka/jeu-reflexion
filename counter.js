@@ -1,4 +1,4 @@
-/* v1.38.0 : Gants de valeur en cuir (1000 or), contre (0,8 s, discret, charge l'epee), heros a genoux, sort et fuite sans compter dans la progression */
+/* v1.39.1 : Gants de valeur en cuir (1000 or), contre (0,8 s, discret, charge l'epee) avec animation : l'ennemi attaque, le heros pare puis riposte */
 (function(){
 var GL={id:'gl1',t:'Gants de valeur',cost:1000,d:"Active le contre : quand tu te trompes, l'ennemi met 0,8 seconde à attaquer. Touche ton héros avant le coup pour contrer : aucun cœur perdu, le monstre encaisse un coup et ton épée se charge d'un cran."};
 if(typeof ITEMS!=='undefined'&&!ITEMS.some(function(i){return i.id===GL.id}))ITEMS.push(GL);
@@ -9,7 +9,7 @@ for(y=12;y<=14;y++)for(x=3;x<=12;x++)s0(x+ox,y,y===12?'#d8b070':'#8a5a2a');
 [[5,13],[8,13],[11,13]].forEach(function(p){s0(p[0]+ox,p[1],'#f0d8a0')});s0(4+ox,8,L);s0(5+ox,8,L)};
 function ICON(sz){try{return '<img alt="" src="'+mkIc(GL.id)+'" width="'+sz+'" height="'+sz+'" style="image-rendering:pixelated;vertical-align:-4px">'}catch(e){return '🧤'}}
 function owned(){return typeof ownd==='function'?ownd(GL.id):hasI(GL.id)}
-var CT=null,POP=null,CTMS=800,rd=Math.round;
+var CT=null,POP=null,SPK=null,CTMS=800,rd=Math.round;
 function glovesOK(){return typeof hasI==='function'&&hasI(GL.id)}
 function target(){var E=ENM[kind],D=kind==='dragon',ex=D?132:312-E.w*2;return{tx:ex+E.w,ty:134-E.h,tw:E.w,th:E.h}}
 function alive(){return run&&!run.over&&mode==='quiz'}
@@ -21,21 +21,27 @@ CT={t0:performance.now(),args:args};
 CT.timer=setTimeout(function(){var a=CT&&CT.args;CT=null;if(a&&alive())origAnswer.apply(null,a)},CTMS)}
 function counterHit(){
 var a=CT.args;clearTimeout(CT.timer);CT=null;
-var o=a[0],bs=a[1],info=a[2],q=a[3],fb=a[4],sp=a[5],wasBoss=run.boss,extra='';
+var o=a[0],bs=a[1],info=a[2],q=a[3],fb=a[4],sp=a[5],wasBoss=run.boss,extra='',killed=false,R0=run,D=kind==='dragon';
+function same(){return run===R0&&mode==='quiz'}
 bs.forEach(function(b){b.disabled=true;if(b.dataset.c)b.classList.add('ok');if(b.dataset.t===o.t)b.classList.add('ko')});
 if(fb)fb.remove();if(sp)sp.remove();
 var cmax=typeof chMax==='function'?chMax():4,prev=run.charge||0;
-run.charge=Math.min(cmax,prev+1);atk=22;sfx('ok');
-if(run.charge===cmax&&prev<cmax){extra+="<br><b style='color:#ffe060'>✨ Charge maximale ! Sort élémentaire prêt.</b>";setTimeout(function(){sfxx('charge')},500)}
-if(wasBoss){run.bossHP-=run.bossDmg;run.bossHits++;ehp=Math.max(0,run.bossHP)/10;
-if(run.bossHP<=0){extra+=bossKill();setTimeout(function(){killFx(true)},300)}else setTimeout(function(){eflash=16;shk=10},300)}
-else{run.en.hp--;ehp=Math.max(0,run.en.hp)/run.en.max;
-if(run.en.hp<=0)setTimeout(function(){killFx(false)},300);
-else{extra+="<br><span class='dim'>Encore "+run.en.hp+" réponse"+(run.en.hp>1?'s':'')+" pour l'abattre.</span>";setTimeout(function(){eflash=12;shk=6},300)}}
-POP={t0:performance.now()};
-info.innerHTML+="<hr><span style='color:#80ffd0'>"+ICON(20)+" Contre réussi : l'ennemi encaisse un coup.</span><br>Bonne réponse : <span class='gold'>"+esc(q.a[0])+"</span>"+extra+"<br><span class='dim'>"+esc(q.e)+"</span>";
+run.charge=Math.min(cmax,prev+1);
+if(run.charge===cmax&&prev<cmax){extra+="<br><b style='color:#ffe060'>✨ Charge maximale ! Sort élémentaire prêt.</b>";setTimeout(function(){sfxx('charge')},1100)}
+if(wasBoss){run.bossHP-=run.bossDmg;run.bossHits++;killed=run.bossHP<=0;if(killed)extra+=bossKill()}
+else{run.en.hp--;killed=run.en.hp<=0;if(!killed)extra+="<br><span class='dim'>Encore "+run.en.hp+" réponse"+(run.en.hp>1?'s':'')+" pour l'abattre.</span>"}
+function setE(){ehp=wasBoss?Math.max(0,run.bossHP)/(run.bossMax||10):Math.max(0,run.en.hp)/run.en.max}
+/* 1) l'ennemi se jette sur le heros */
+eatk=22;if(D){shk=8;eflash=6}
+/* 2) le heros pare le coup au moment du contact */
+setTimeout(function(){if(!same())return;blkT=26;SPK={t0:performance.now()};POP={t0:performance.now()};sfx('block');shk=8},200);
+/* 3) il riposte */
+setTimeout(function(){if(!same())return;atk=22;sfx('ok')},440);
+/* 4) l'ennemi encaisse */
+setTimeout(function(){if(!same())return;setE();if(killed)killFx(wasBoss);else{eflash=wasBoss?16:12;shk=wasBoss?10:6}},760);
+info.innerHTML+="<hr><span style='color:#80ffd0'>"+ICON(20)+" Contre réussi : tu pares le coup et ripostes !</span><br>Bonne réponse : <span class='gold'>"+esc(q.a[0])+"</span>"+extra+"<br><span class='dim'>"+esc(q.e)+"</span>";
 save();hud(wasBoss&&!run.boss?hearts()+' · BOSS vaincu':prog());
-scr.appendChild(btn('Suivant ▶',function(){run.i++;if(!wasBoss)run.reg++;next()},'menu'))}
+setTimeout(function(){if(run!==R0||!info.isConnected)return;scr.appendChild(btn('Suivant ▶',function(){run.i++;if(!wasBoss)run.reg++;next()},'menu'))},1050)}
 if(typeof origAnswer==='function')window.answer=function(o,bs,info,q,fb,sp){
 if(o&&!o.c&&!CT&&glovesOK()&&typeof run!=='undefined'&&alive()&&Array.isArray(bs)&&info&&(run.boss||run.en)&&typeof ENM!=='undefined'&&ENM[kind]){counterStart([o,bs,info,q,fb,sp]);return}
 return origAnswer.apply(this,arguments)};
@@ -55,10 +61,17 @@ c.restore()}
 function drawPop(c){
 var e=(performance.now()-POP.t0)/700;if(e>=1){POP=null;return}
 c.save();c.globalAlpha=1-e;c.font='bold 11px sans-serif';c.textAlign='center';c.fillStyle='#000';c.fillText('Contre réussi !',81,53-e*10);c.fillStyle='#80ffd0';c.fillText('Contre réussi !',80,52-e*10);c.restore()}
-function safeOverlay(c){c.save();try{if(CT)drawCounter(c);if(POP)drawPop(c)}catch(err){CT=null;POP=null;c.globalAlpha=1;if(window.showErr)showErr('contre (dessin): '+err.message)}c.restore()}
+function drawSpark(c){
+var e=(performance.now()-SPK.t0)/320;if(e>=1){SPK=null;return}
+c.save();var cx0=112,cy0=84,k,a,L=6+e*22;
+c.globalAlpha=1-e;disc(c,cx0,cy0,rd(9*(1-e))+2,'#ffffff');
+for(k=0;k<8;k++){a=k*.7854+.3;var l1=L*(k%2?.6:1);for(var s=3;s<l1;s+=2)R(c,rd(cx0+Math.cos(a)*s),rd(cy0+Math.sin(a)*s*.8),2,2,k%2?'#80ffd0':'#ffe060')}
+c.globalAlpha=(1-e)*.5;c.strokeStyle='#ffffff';c.lineWidth=2;c.beginPath();c.ellipse(cx0,cy0,6+e*26,3+e*14,0,0,6.283);c.stroke();
+c.restore()}
+function safeOverlay(c){c.save();try{if(CT)drawCounter(c);if(SPK)drawSpark(c);if(POP)drawPop(c)}catch(err){CT=null;POP=null;SPK=null;c.globalAlpha=1;if(window.showErr)showErr('contre (dessin): '+err.message)}c.restore()}
 var oh=window.heroState0,osc=window.scene,oar=window.arsenal;
 if(typeof oh==='function')window.heroState0=function(){if(CT)return{pose:'ready',t:T,special:1};return oh.apply(this,arguments)};
-if(typeof osc==='function')window.scene=function(){osc.apply(this,arguments);if(CT||POP)safeOverlay(cx)};
+if(typeof osc==='function')window.scene=function(){osc.apply(this,arguments);if(CT||POP||SPK)safeOverlay(cx)};
 if(typeof oar==='function')window.arsenal=function(){oar.apply(this,arguments);
 try{if(scr.textContent.indexOf(GL.t)<0){var has=owned(),el;
 if(typeof itemRow==='function')el=has?itemRow(GL,'acc'):itemRow(GL,'buy',function(){buyItem(GL)});
