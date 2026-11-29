@@ -1,13 +1,12 @@
-/* v1.37.3 : Gants de valeur en cuir (1000 or) et systeme de contre */
+/* v1.37.4 : Gants de valeur en cuir (1000 or), systeme de contre, heros a genoux en mauvais etat */
 (function(){
 var GL={id:'gl1',t:'Gants de valeur',cost:1000,d:"Active le contre : quand tu te trompes, l'ennemi met 1 seconde à attaquer. Touche ton héros avant le coup pour contrer : « Contre réussi ! », aucun cœur perdu et le monstre encaisse un coup."};
 if(typeof ITEMS!=='undefined'&&!ITEMS.some(function(i){return i.id===GL.id}))ITEMS.push(GL);
-if(typeof ICF!=='undefined')ICF.gl1=function(s0){var ox=1,B='#b8702e',L='#e0a460',D='#7a4418',x,y,s=function(a,b,c){s0(a+ox,b,c)};
-[[3,5],[6,3],[9,4],[12,6]].forEach(function(f){for(y=f[1];y<=9;y++){s(f[0],y,L);s(f[0]+1,y,B)}});
-for(y=10;y<=12;y++)for(x=3;x<=13;x++)s(x,y,y===12?D:(x<5?L:B));
-[[2,8],[3,8],[1,9],[2,9],[3,9],[1,10],[2,10],[3,10],[2,11],[3,11]].forEach(function(p){s(p[0],p[1],p[0]===1||p[1]===8?L:B)});
-for(y=13;y<=15;y++)for(x=3;x<=13;x++)s(x,y,y===13?'#d8b070':'#8a5a2a');
-s(5,14,'#f0d8a0');s(8,14,'#f0d8a0');s(11,14,'#f0d8a0');s(7,10,L);s(10,10,L)};
+if(typeof ICF!=='undefined')ICF.gl1=function(s0){var ox=2,B='#b8702e',L='#e0a460',D='#7a4418',
+G={1:[6,7],2:[6,9],3:[4,9],4:[4,11],5:[4,11],6:[4,11],7:[3,11],8:[2,11],9:[1,12],10:[1,12],11:[2,12]},y,x,r,c;
+for(y=1;y<=11;y++){r=G[y];for(x=r[0];x<=r[1];x++){c=y<=6?((x-4)%2===0?L:B):(x<=3?L:B);if(y===11)c=D;s0(x+ox,y,c)}}
+for(y=12;y<=14;y++)for(x=3;x<=12;x++)s0(x+ox,y,y===12?'#d8b070':'#8a5a2a');
+[[5,13],[8,13],[11,13]].forEach(function(p){s0(p[0]+ox,p[1],'#f0d8a0')});s0(4+ox,8,L);s0(5+ox,8,L)};
 function ICON(sz){try{return '<img alt="" src="'+mkIc(GL.id)+'" width="'+sz+'" height="'+sz+'" style="image-rendering:pixelated;vertical-align:-4px">'}catch(e){return '🧤'}}
 function owned(){return typeof ownd==='function'?ownd(GL.id):hasI(GL.id)}
 var CT=null,CTMS=1000,rd=Math.round;
@@ -64,4 +63,23 @@ scr.insertBefore(el,scr.lastChild)}}catch(err){}};
 var ohud=window.hud,otit=window.title;
 if(typeof ohud==='function')window.hud=function(){ohud.apply(this,arguments);try{if(glovesOK()){var g=document.querySelector('#hud .gold');if(g&&!g.querySelector('img'))g.insertAdjacentHTML('beforeend',' '+ICON(20))}}catch(err){}};
 if(typeof otit==='function')window.title=function(){otit.apply(this,arguments);try{if(glovesOK()){var ch=scr.querySelector('.chips');if(ch&&!ch.querySelector('img')){var cs=ch.querySelectorAll('.chip'),done=false,i;for(i=0;i<cs.length;i++){if(/⚔|🛡|📿/.test(cs[i].textContent)){cs[i].insertAdjacentHTML('beforeend',' '+ICON(20));done=true;break}}if(!done){var s=document.createElement('span');s.className='chip';s.innerHTML=ICON(20);ch.appendChild(s)}}}}catch(err){}};
+/* ---------- heros a genoux en mauvais etat ---------- */
+var KI={};
+['paladin','mage'].forEach(function(k){var im=new Image();im.onload=function(){KI[k]=im};im.src='hero_'+k+'.png?v='+(self.APP_VERSION||'0')});
+function kneelHero(c,x,y,sc,st){
+var key=(typeof S!=='undefined'&&S&&S.hero==='mage')?'mage':'paladin',im=KI[key];if(!im)return false;
+var weak=st.pose==='weak',kn=weak?8:4,rot=weak?8:4,t=st.t||0,br=Math.sin(t/(weak?24:16))>0?0:1,CW=56,CH=46,fr=5;
+c.save();c.translate(st.flip?x+40*sc:x,y);c.scale(st.flip?-sc:sc,sc);
+R(c,9,CH-1,26,2,'rgba(0,0,0,.35)');
+c.save();c.beginPath();c.rect(-60,-120,220,120+CH);c.clip();
+c.imageSmoothingEnabled=false;c.translate(23,CH+kn+br);c.rotate(rot*Math.PI/180);
+c.drawImage(im,fr*CW,0,CW,CH,-22,-CH,CW,CH);c.restore();
+if(weak){c.save();c.imageSmoothingEnabled=false;c.drawImage(im,fr*CW+12,40,22,6,21,40,22,6);c.restore()}
+if(st.amu){R(c,25,20+kn+br,1,2,'#f8d838');R(c,24,22+kn+br,3,3,st.amu===2?'#707890':'#40e0ff')}
+R(c,31+(weak?3:1),9+kn+br+((t>>1)%10),1,2,'#9ad8ff');
+c.restore();return true}
+function wrapHero(){var cur=window.drawHero;if(typeof cur!=='function'||cur.__kn)return;
+var f=function(c,x,y,sc,st){if(st&&typeof st==='object'&&(st.pose==='weak'||st.pose==='tired')){try{if(kneelHero(c,x,y,sc,st))return}catch(err){}}return cur.apply(this,arguments)};
+f.__kn=1;window.drawHero=f}
+wrapHero();window.addEventListener('load',wrapHero);
 })();
