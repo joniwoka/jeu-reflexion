@@ -1,6 +1,6 @@
-/* v1.37.0 : Gants de valeur (1000 or) et systeme de contre */
+/* v1.37.1 : Gants de valeur (1000 or) et systeme de contre */
 (function(){
-var GL={id:'gl1',t:'Gants de valeur',cost:1000,d:"Active le contre : quand tu te trompes, l'ennemi met 1 seconde à attaquer. Touche ton héros avant le coup pour contrer : « Contre réussi ! », aucun cœur perdu et le monstre encaisse un coup."};
+var GL={id:'gl1',t:'🥊 Gants de valeur',cost:1000,d:"Active le contre : quand tu te trompes, l'ennemi met 1 seconde à attaquer. Touche ton héros avant le coup pour contrer : « Contre réussi ! », aucun cœur perdu et le monstre encaisse un coup."};
 if(typeof ITEMS!=='undefined'&&!ITEMS.some(function(i){return i.id===GL.id}))ITEMS.push(GL);
 var CT=null,CTMS=1000,rd=Math.round;
 function glovesOK(){return typeof hasI==='function'&&hasI(GL.id)}
@@ -50,4 +50,7 @@ if(typeof oh==='function')window.heroState0=function(){if(CT)return{pose:'ready'
 if(typeof osc==='function')window.scene=function(){osc.apply(this,arguments);if(CT)safeCounter(cx)};
 if(typeof oar==='function')window.arsenal=function(){oar.apply(this,arguments);
 try{if(scr.textContent.indexOf(GL.t)<0){var el=hasI(GL.id)?box('<b>'+GL.t+"</b> <span class='gold'>✔ équipé</span><div class='dim'>"+GL.d+'</div>'):btn('🔒 <b>'+GL.t+"</b> <span class='gold'>"+GL.cost+" or</span><div class='dim'>"+GL.d+'</div>',function(){buyItem(GL)},'menu');scr.insertBefore(el,scr.lastChild)}}catch(err){}};
+var ohud=window.hud,otit=window.title;
+if(typeof ohud==='function')window.hud=function(){ohud.apply(this,arguments);try{if(glovesOK()){var g=document.querySelector('#hud .gold');if(g&&g.textContent.indexOf('🥊')<0)g.textContent+=' 🥊'}}catch(err){}};
+if(typeof otit==='function')window.title=function(){otit.apply(this,arguments);try{if(glovesOK()){var ch=scr.querySelector('.chips');if(ch&&ch.textContent.indexOf('🥊')<0){var cs=ch.querySelectorAll('.chip'),done=false,i;for(i=0;i<cs.length;i++){if(/[🛡⚔📿]/.test(cs[i].textContent)){cs[i].textContent+=' 🥊';done=true;break}}if(!done){var s=document.createElement('span');s.className='chip';s.textContent='🥊';ch.appendChild(s)}}}}catch(err){}};
 })();
