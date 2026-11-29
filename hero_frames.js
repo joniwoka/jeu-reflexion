@@ -1,4 +1,4 @@
-/* Sprites v1.36.0 : planches PNG (8 images 56x46), arme toujours visible, heros a gauche dans les menus, sort "Pluie d'etoiles" */
+/* Sprites v1.36.1 : planches PNG (8 images 56x46), arme toujours visible, heros a gauche dans les menus, sort "Pluie d'etoiles" securise */
 (function(){
 var CW=56,CH=46,SH={},need=2;
 var ORB={0:[29,24],1:[27,20],2:[27,21],3:[27,21],4:[29,21],5:[31,14],6:[35,17],7:[31,25]};
@@ -85,6 +85,7 @@ c.globalAlpha=1;
 for(i=0;i<40;i++){c.globalAlpha=Math.min(1,ee*2)*life;R(c,rd(rn(i+700)*W),rd((rn(i+800)*H+ee*45)%H),1,1,i%2?'#fff6a0':'#ffd040')}c.globalAlpha=1;
 if(fa>0){c.globalAlpha=fa;R(c,-8,-8,W+16,H+16,'#fffbe0');c.globalAlpha=1}}
 c.restore()}
+function safeStar(c){c.save();try{drawStar(c)}catch(err){STAR=null;c.globalAlpha=1;if(window.showErr)showErr('etoiles (dessin): '+err.message)}c.restore()}
 function castStar(bs,info,sp,fb){
 var wasBoss=run.boss;bs.forEach(function(b){b.disabled=true});sp.remove();if(fb)fb.remove();
 run.charge=0;run.specials++;STAR={t0:performance.now(),hit:{}};
@@ -97,7 +98,7 @@ info.innerHTML+="<hr><span class='gold'>✦ Une pluie d'étoiles s'abat du ciel 
 save();hud(wasBoss&&!run.boss?hearts()+' · BOSS vaincu':prog());
 setTimeout(function(){scr.appendChild(btn('Suivant ▶',function(){run.i++;if(!wasBoss)run.reg++;next()},'menu'))},DUR*1000)}
 var ocs=window.castSpell,oh0=window.heroState0,osc=window.scene;
-if(typeof ocs==='function')window.castSpell=function(bs,info,sp,fb){if(!STAR&&typeof run!=='undefined'&&run&&run.en!==undefined&&Math.random()<1/3)return castStar(bs,info,sp,fb);return ocs.apply(this,arguments)};
+if(typeof ocs==='function')window.castSpell=function(bs,info,sp,fb){if(!STAR&&typeof run!=='undefined'&&run&&Array.isArray(bs)&&info&&sp&&typeof sp.remove==='function'&&ENM[kind]&&(run.boss||run.en)&&Math.random()<1/3){try{return castStar(bs,info,sp,fb)}catch(err){STAR=null;if(window.showErr)showErr('etoiles (sort): '+err.message)}}return ocs.apply(this,arguments)};
 if(typeof oh0==='function')window.heroState0=function(){if(STAR){var e=(performance.now()-STAR.t0)/1000;return e<KILL?{pose:'ready',t:T,special:1}:{pose:'cheer',t:T}}return oh0.apply(this,arguments)};
-if(typeof osc==='function')window.scene=function(){osc.apply(this,arguments);if(STAR)drawStar(cx)};
+if(typeof osc==='function')window.scene=function(){osc.apply(this,arguments);if(STAR)safeStar(cx)};
 })();
