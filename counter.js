@@ -1,6 +1,6 @@
-/* v1.39.1 : Gants de valeur en cuir (1000 or), contre (0,8 s, discret, charge l'epee) avec animation : l'ennemi attaque, le heros pare puis riposte */
+/* v1.39.2 : Gants de valeur en cuir (1000 or), contre (0,6 s, discret, charge l'epee) : l'ennemi attaque, le heros pare et riposte, distorsion de l'ennemi */
 (function(){
-var GL={id:'gl1',t:'Gants de valeur',cost:1000,d:"Active le contre : quand tu te trompes, l'ennemi met 0,8 seconde à attaquer. Touche ton héros avant le coup pour contrer : aucun cœur perdu, le monstre encaisse un coup et ton épée se charge d'un cran."};
+var GL={id:'gl1',t:'Gants de valeur',cost:1000,d:"Active le contre : quand tu te trompes, l'ennemi met 0,6 seconde à attaquer. Touche ton héros avant le coup pour contrer : aucun cœur perdu, le monstre encaisse un coup et ton épée se charge d'un cran."};
 if(typeof ITEMS!=='undefined'&&!ITEMS.some(function(i){return i.id===GL.id}))ITEMS.push(GL);
 if(typeof ICF!=='undefined')ICF.gl1=function(s0){var ox=2,B='#b8702e',L='#e0a460',D='#7a4418',
 G={1:[6,7],2:[6,9],3:[4,9],4:[4,11],5:[4,11],6:[4,11],7:[3,11],8:[2,11],9:[1,12],10:[1,12],11:[2,12]},y,x,r,c;
@@ -9,7 +9,7 @@ for(y=12;y<=14;y++)for(x=3;x<=12;x++)s0(x+ox,y,y===12?'#d8b070':'#8a5a2a');
 [[5,13],[8,13],[11,13]].forEach(function(p){s0(p[0]+ox,p[1],'#f0d8a0')});s0(4+ox,8,L);s0(5+ox,8,L)};
 function ICON(sz){try{return '<img alt="" src="'+mkIc(GL.id)+'" width="'+sz+'" height="'+sz+'" style="image-rendering:pixelated;vertical-align:-4px">'}catch(e){return '🧤'}}
 function owned(){return typeof ownd==='function'?ownd(GL.id):hasI(GL.id)}
-var CT=null,POP=null,SPK=null,CTMS=800,rd=Math.round;
+var CT=null,POP=null,SPK=null,DIST=null,TMP=document.createElement('canvas'),CTMS=600,rd=Math.round;
 function glovesOK(){return typeof hasI==='function'&&hasI(GL.id)}
 function target(){var E=ENM[kind],D=kind==='dragon',ex=D?132:312-E.w*2;return{tx:ex+E.w,ty:134-E.h,tw:E.w,th:E.h}}
 function alive(){return run&&!run.over&&mode==='quiz'}
@@ -33,8 +33,8 @@ else{run.en.hp--;killed=run.en.hp<=0;if(!killed)extra+="<br><span class='dim'>En
 function setE(){ehp=wasBoss?Math.max(0,run.bossHP)/(run.bossMax||10):Math.max(0,run.en.hp)/run.en.max}
 /* 1) l'ennemi se jette sur le heros */
 eatk=22;if(D){shk=8;eflash=6}
-/* 2) le heros pare le coup au moment du contact */
-setTimeout(function(){if(!same())return;blkT=26;SPK={t0:performance.now()};POP={t0:performance.now()};sfx('block');shk=8},200);
+/* 2) le heros pare le coup au moment du contact : l'ennemi se deforme */
+setTimeout(function(){if(!same())return;blkT=26;SPK={t0:performance.now()};POP={t0:performance.now()};DIST={t0:performance.now(),dur:760};sfx('block');shk=8},200);
 /* 3) il riposte */
 setTimeout(function(){if(!same())return;atk=22;sfx('ok')},440);
 /* 4) l'ennemi encaisse */
@@ -49,14 +49,33 @@ cv.addEventListener('pointerdown',function(ev){
 if(!CT)return;
 var r=cv.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W,y=(ev.clientY-r.top)/r.height*H;
 if(x<150&&y>12&&alive()){try{counterHit()}catch(err){CT=null;if(window.showErr)showErr('contre: '+err.message)}}});
+/* ---------- distorsion de l'ennemi (onde de choc) ---------- */
+function drawDist(of,E,c,x,y,s){
+var e=(performance.now()-DIST.t0)/DIST.dur;
+if(e<0)return of(c,x,y,s);
+if(e>=1){DIST=null;return of(c,x,y,s)}
+var ow=22,oh=22,w=Math.ceil(E.w*s)+ow*2,h=Math.ceil(E.h*s)+oh*2,r,t,bx=rd(x),by=rd(y);
+if(TMP.width<w||TMP.height<h){TMP.width=Math.max(TMP.width,w);TMP.height=Math.max(TMP.height,h)}
+t=TMP.getContext('2d');t.setTransform(1,0,0,1,0,0);t.clearRect(0,0,TMP.width,TMP.height);t.imageSmoothingEnabled=false;
+t.save();t.translate(ow-bx,oh-by);of(t,x,y,s);t.restore();
+var amp=9*Math.pow(1-e,1.3),ph=e*34,ga=c.globalAlpha;
+c.save();c.imageSmoothingEnabled=false;
+c.globalAlpha=ga*.3*(1-e);c.drawImage(TMP,0,0,w,h,rd(bx-ow-amp),by-oh,w,h);c.drawImage(TMP,0,0,w,h,rd(bx-ow+amp),by-oh,w,h);
+c.globalAlpha=ga;
+for(r=0;r<h;r++){var dx=rd(Math.sin(r*.5-ph)*amp*(.65+.35*Math.sin(r*.17+ph*.5)));c.drawImage(TMP,0,r,w,1,bx-ow+dx,by-oh+r,w,1)}
+c.restore()}
+function wrapEnm(){try{Object.keys(ENM).forEach(function(k){var E=ENM[k];if(E.__dz||typeof E.f!=='function')return;var of=E.f;
+E.f=function(c,x,y,s){if(!DIST||c!==cx)return of.apply(this,arguments);try{return drawDist(of,E,c,x,y,s)}catch(err){DIST=null;return of.apply(this,arguments)}};E.__dz=1})}catch(err){}}
+wrapEnm();window.addEventListener('load',wrapEnm);
 function drawCounter(c){
 var e=(performance.now()-CT.t0)/CTMS;if(e>1)return;
 var o=target(),pulse=.5+.5*Math.sin(e*28);
 c.save();
 c.globalAlpha=.08+.1*pulse;disc(c,o.tx,o.ty,rd(o.tw*1.05),'#ff2010');c.globalAlpha=1;
 c.font='bold 15px sans-serif';c.textAlign='center';c.fillStyle='#000';c.fillText('!',o.tx+1,o.ty-o.th-3);c.fillStyle='#ff5a4a';c.fillText('!',o.tx,o.ty-o.th-4);
-c.strokeStyle='#ffe060';c.lineWidth=1;c.globalAlpha=.18+.2*pulse;c.beginPath();c.ellipse(82,88,36,50,0,0,6.283);c.stroke();c.globalAlpha=.7;
-R(c,52,174,60,3,'#0c0c24');R(c,53,175,rd(58*(1-e)),1,e>.7?'#ff5a4a':'#ffe060');
+c.strokeStyle='#ffe060';c.lineWidth=1;c.globalAlpha=.18+.2*pulse;c.beginPath();c.ellipse(82,88,36,50,0,0,6.283);c.stroke();
+c.globalAlpha=.14;R(c,68,171,44,1,'#ffffff');
+c.globalAlpha=e>.7?.5:.36;R(c,68,171,rd(44*(1-e)),1,e>.7?'#ff8a7a':'#bcd4ff');c.globalAlpha=1;
 c.restore()}
 function drawPop(c){
 var e=(performance.now()-POP.t0)/700;if(e>=1){POP=null;return}
