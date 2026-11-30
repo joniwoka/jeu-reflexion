@@ -1,4 +1,4 @@
-/* v1.47.1 : ecran de jeu plus haut (second canvas sous la scene) ; le bouton Fuir reste visible en combat */
+/* v1.49.0 : second canvas sous la scene ; encadre heros elargi, coeurs repartis sur la meme largeur que la barre de charge (5 coeurs et plus geres) */
 (function(){
 var P=Object.getPrototypeOf(cx),oF=P.fillRect,oT=P.fillText,shown=1,lastK=null,hudEl=null,lastQ=null,H2=72,cv2=null,cx2=null,bg2=null;
 cx.fillRect=function(x,y,w,h){if(mode==='quiz'){
@@ -33,14 +33,15 @@ function bgInit(){if(bg2)return;var c,i;bg2=buildBg();c=bg2.getContext('2d');
 var g=c.createLinearGradient(0,0,0,H2);g.addColorStop(0,'rgba(0,10,0,0)');g.addColorStop(1,'rgba(0,10,0,.45)');c.fillStyle=g;c.fillRect(0,0,320,H2);
 for(i=0;i<70;i++){var x=Math.floor(hs(i+3)*320),y=6+Math.floor(hs(i+90)*60),h=3+Math.floor(hs(i+170)*4);c.fillStyle=i%3?'#3f7a36':'#62a84c';c.fillRect(x,y-h,1,h);c.fillRect(x+2,y-h+1,1,h-1);c.fillRect(x-2,y-h+1,1,h-1)}}
 var LB='#a8c2f4';
+function maxHp(){var m=Math.max(4,run.hp||0,run.maxhp||0,run.maxHp||0,run.hpMax||0,run.mhp||0,run.__mh||0);run.__mh=m;return m}
 function drawHud(c){
 var PY=6,PH=60,Y=[18,32,46,60],cm=typeof chMax==='function'?chMax():4,i,pulse=.5+.5*Math.sin(T/5),D=kind==='dragon',E=ENM[kind];cm=Math.max(1,Math.min(6,(cm|0)||4));
-var n=Math.min(run.charge||0,cm),full=n>=cm,hp=Math.max(run.hp,0);
+var n=Math.min(run.charge||0,cm),full=n>=cm,hp=Math.max(run.hp,0),mh=maxHp();
 c.save();
-var LX=4,LW=152,VX=58,VW=84,RT=150;
+var LX=4,LW=164,VX=54,VW=84,RT=162;
 panel(c,LX,PY,LW,PH,run.hp===1?'rgba(255,90,90,'+(.45+.4*pulse).toFixed(2)+')':full?'rgba(255,224,96,'+(.4+.3*pulse).toFixed(2)+')':'rgba(150,185,255,.45)');
-txt(c,'VIE',12,Y[0]+3,LB,'left',9);for(i=0;i<4;i++)heart(c,VX+7+i*15,Y[0]-6,12,i<hp,(run.hp===1&&i===0)?1+.14*pulse:1);
-txt(c,hp+'/4',RT,Y[0]+3,hp<=1?'#ff8a8a':'#ffd0d0','right',10);
+txt(c,'VIE',12,Y[0]+3,LB,'left',9);var hsz=Math.min(12,VW/mh-2),hx=VW/mh;for(i=0;i<mh;i++)heart(c,VX+(i+.5)*hx,Y[0]-hsz/2,hsz,i<hp,(run.hp===1&&i===0)?1+.14*pulse:1);
+txt(c,hp+'/'+mh,RT,Y[0]+3,hp<=1?'#ff8a8a':'#ffd0d0','right',10);
 txt(c,full?'PRÊT !':'CHARGE',12,Y[1]+3,full?'#ffe678':LB,'left',9);
 var sw=(VW-(cm-1)*3)/cm;
 for(i=0;i<cm;i++){var x=VX+i*(sw+3);rr(c,x,Y[1]-4,sw,8,3);
@@ -51,11 +52,11 @@ txt(c,n+'/'+cm,RT,Y[1]+3,full?'#ffe678':'#9cc0ff','right',10);
 var st=run.hp<=1?['Épuisé','#ff7a7a']:run.hp===2?['Fatigué','#ffd070']:['En forme','#8cff9c'];
 txt(c,'ÉTAT',12,Y[2]+3,LB,'left',9);txt(c,st[0],VX,Y[2]+3,st[1],'left',10);
 var ef=run.slow>0?['🐌 Lent ×'+run.slow,'#d8a0ff']:run.weak>0?['💔 Faible ×'+run.weak,'#ff90b0']:null;
-if(ef)txt(c,ef[0],RT,Y[2]+3,ef[1],'right',9,44);
-txt(c,'★ '+S.gold+' or',12,Y[3]+3,'#ffd24a','left',10,62);
+if(ef)txt(c,ef[0],RT,Y[2]+3,ef[1],'right',9,56);
+txt(c,'★ '+S.gold+' or',12,Y[3]+3,'#ffd24a','left',10,70);
 var ic=(shTier()?'🛡'+shTier()+' ':'')+(swTier()?'⚔'+swTier()+' ':'')+(hasI('am1')?(run.fled?'📿✗ ':'📿 '):'')+(hasI('gl1')?'🧤':'');
 if(ic){c.font='10px sans-serif';c.textAlign='right';c.textBaseline='alphabetic';c.fillStyle='#e4f0ff';oT.call(c,ic.trim(),RT,Y[3]+3)}
-var MX=160,MW=156,ML=MX+8,MR=MX+MW-8;
+var MX=172,MW=144,ML=MX+8,MR=MX+MW-8;
 panel(c,MX,PY,MW,PH,'rgba(255,150,130,.45)');
 if(E&&E.name){if(lastK!==kind){lastK=kind;shown=ehp}shown+=(ehp-shown)*.18;if(Math.abs(shown-ehp)<.004)shown=ehp;
 var mx=D?(run.bossNeed||5):(run.en&&run.en.max?run.en.max:1),left=D?Math.max(0,(run.bossNeed||5)-(run.bossHits||0)):Math.max(0,run.en?run.en.hp:0);
@@ -65,7 +66,7 @@ txt(c,D?Math.round(ehp*100)+'%':Math.max(0,Math.ceil(ehp*mx-.001))+'/'+mx,MR,Y[0
 bar(c,ML,Y[1]-4,MW-16,8,shown,'#ff8a7a','#d02020',D?1:mx);
 var pf=run.boss?(run.bossHits||0)/(run.bossNeed||5):Math.min(run.reg+1,15)/15;
 txt(c,run.boss?'BOSS':'COMBATS',ML,Y[2]+3,run.boss?'#ff9a8a':LB,'left',9);
-bar(c,ML+54,Y[2]-3,54,6,pf,run.boss?'#ffb090':'#9ad0ff',run.boss?'#e05030':'#4a8ae0',1);
+bar(c,ML+50,Y[2]-3,46,6,pf,run.boss?'#ffb090':'#9ad0ff',run.boss?'#e05030':'#4a8ae0',1);
 txt(c,run.boss?(run.bossHits||0)+'/'+(run.bossNeed||5):Math.min(run.reg+1,15)+'/15',MR,Y[2]+3,'#e4f0ff','right',10);
 var hint=E.name==='Un mage noir'||kind==='darkmage'?'Vulnérable à la magie élémentaire':D?'Le sort lui retire la moitié de sa vie':left>0?left+' réponse'+(left>1?'s':'')+' pour l’abattre':'';
 if(hint)txt(c,hint,ML,Y[3]+3,'#d4def8','left',9,MW-16)}
