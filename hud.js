@@ -1,6 +1,6 @@
-/* v1.47.0 : ecran de jeu plus haut sans toucher au canvas principal : un second canvas colle dessous (herbe + panneaux heros a gauche, monstre a droite) */
+/* v1.47.1 : ecran de jeu plus haut (second canvas sous la scene) ; le bouton Fuir reste visible en combat */
 (function(){
-var P=Object.getPrototypeOf(cx),oF=P.fillRect,oT=P.fillText,shown=1,lastK=null,hudEl=null,H2=72,cv2=null,cx2=null,bg2=null;
+var P=Object.getPrototypeOf(cx),oF=P.fillRect,oT=P.fillText,shown=1,lastK=null,hudEl=null,lastQ=null,H2=72,cv2=null,cx2=null,bg2=null;
 cx.fillRect=function(x,y,w,h){if(mode==='quiz'){
 if(x>=8&&x<=80&&((y===8&&w===16&&h===8)||(y===9&&w===14&&h===6)))return;
 if(x===6&&w===70&&h===12&&this.fillStyle==='#0c0c24')return;
@@ -9,6 +9,9 @@ else{var fs=this.fillStyle;if(h===5&&(fs==='#601010'||fs==='#e83030'||(w===2&&fs
 return oF.apply(this,arguments)};
 cx.fillText=function(t){if(mode==='quiz'&&typeof t==='string'&&(t==='CHARGE'||t==='✨ SORT PRÊT !'||t==='DRAGON ANCESTRAL'||t.indexOf('LENT ×')>=0||t.indexOf('FAIBLE ×')>=0))return;return oT.apply(this,arguments)};
 function mk(){if(cv2)return true;try{cv2=document.createElement('canvas');cv2.id='cv2';cv2.width=320;cv2.height=H2;cv2.style.cssText='width:100%;display:none;image-rendering:pixelated;border-radius:0 0 12px 12px;box-shadow:0 2px 8px rgba(0,0,0,.5);background:#10200f';cv.insertAdjacentElement('afterend',cv2);cx2=cv2.getContext('2d');return true}catch(e){cv2=null;return false}}
+function setHud(q){if(!hudEl)return;var k=hudEl.children,i,el,d;
+for(i=0;i<k.length;i++){el=k[i];d=(q&&!(el.classList&&el.classList.contains('fleeb')))?'none':'';if(el.style.display!==d)el.style.display=d}
+if(lastQ!==q){lastQ=q;hudEl.style.cssText=q?'justify-content:flex-end;background:transparent;border:0;box-shadow:none;padding:6px 0 0':''}}
 function rr(c,x,y,w,h,r){c.beginPath();if(c.roundRect){c.roundRect(x,y,w,h,r)}else{c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}}
 function txt(c,s,x,y,fill,al,sz,maxw){var f=sz;c.font='bold '+f+'px sans-serif';if(maxw)while(f>6&&c.measureText(s).width>maxw){f--;c.font='bold '+f+'px sans-serif'}
 c.textAlign=al;c.textBaseline='alphabetic';c.lineWidth=3;c.lineJoin='round';c.strokeStyle='rgba(6,8,24,.92)';c.strokeText(s,x,y);c.fillStyle=fill;oT.call(c,s,x,y)}
@@ -68,7 +71,7 @@ var hint=E.name==='Un mage noir'||kind==='darkmage'?'Vulnérable à la magie él
 if(hint)txt(c,hint,ML,Y[3]+3,'#d4def8','left',9,MW-16)}
 c.restore()}
 var osc=window.scene;
-if(typeof osc==='function')window.scene=function(){osc.apply(this,arguments);try{var q=(mode==='quiz'&&run);hudEl=hudEl||document.getElementById('hud');if(hudEl)hudEl.style.display=q?'none':'';
+if(typeof osc==='function')window.scene=function(){osc.apply(this,arguments);try{var q=(mode==='quiz'&&run&&!run.over);hudEl=hudEl||document.getElementById('hud');setHud(q);
 if(mk()){cv2.style.display=q?'block':'none';cv.style.borderBottomLeftRadius=cv.style.borderBottomRightRadius=q?'0':'';
 if(q){bgInit();cx2.clearRect(0,0,320,H2);cx2.drawImage(bg2,0,0);drawHud(cx2)}}}catch(err){}};
 })();
