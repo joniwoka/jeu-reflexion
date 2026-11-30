@@ -1,4 +1,4 @@
-/* v1.40.0 : Gants de valeur en cuir (1000 or), contre (0,6 s) : barre de contre bien visible, l'ennemi attaque, le heros pare, riposte sur place avec un impact sourd, distorsion de l'ennemi */
+/* v1.41.0 : Gants de valeur en cuir (1000 or), contre (0,6 s) : barre de contre bien visible, l'ennemi attaque, le heros pare, riposte sur place avec un impact puissant, distorsion de l'ennemi */
 (function(){
 var GL={id:'gl1',t:'Gants de valeur',cost:1000,d:"Active le contre : quand tu te trompes, l'ennemi met 0,6 seconde à attaquer. Touche ton héros avant le coup pour contrer : aucun cœur perdu, le monstre encaisse un coup et ton épée se charge d'un cran."};
 if(typeof ITEMS!=='undefined'&&!ITEMS.some(function(i){return i.id===GL.id}))ITEMS.push(GL);
@@ -13,7 +13,7 @@ var CT=null,POP=null,SPK=null,DIST=null,CS=false,TMP=document.createElement('can
 function glovesOK(){return typeof hasI==='function'&&hasI(GL.id)}
 function target(){var E=ENM[kind],D=kind==='dragon',ex=D?132:312-E.w*2;return{tx:ex+E.w,ty:134-E.h,tw:E.w,th:E.h}}
 function alive(){return run&&!run.over&&mode==='quiz'}
-/* impact sourd : thump grave + souffle de bruit filtre */
+/* impact de secours si sounds.js est absent */
 function thud(){if(typeof S==='undefined'||!S.music)return;try{ensure();var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),n=AC.createBufferSource(),b=AC.createBuffer(1,Math.floor(AC.sampleRate*.14),AC.sampleRate),d=b.getChannelData(0),f=AC.createBiquadFilter(),g2=AC.createGain(),i;
 o.type='sine';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(38,t+.22);
 g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.95,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.32);
@@ -43,8 +43,8 @@ eatk=22;if(D){shk=8;eflash=6}
 setTimeout(function(){if(!same())return;blkT=26;SPK={t0:performance.now()};POP={t0:performance.now()};DIST={t0:performance.now(),dur:760};sfx('block');shk=8},200);
 /* 3) il riposte SUR PLACE */
 setTimeout(function(){if(!same())return;CS=true;atk=22;setTimeout(function(){CS=false},900)},440);
-/* 4) impact sourd : l'ennemi encaisse */
-setTimeout(function(){if(!same())return;thud();setE();if(killed)killFx(wasBoss);else{eflash=wasBoss?16:12;shk=wasBoss?12:8}},760);
+/* 4) impact puissant : l'ennemi encaisse */
+setTimeout(function(){if(!same())return;if(window.sfxImpact)window.sfxImpact();else thud();setE();if(killed)killFx(wasBoss);else{eflash=wasBoss?16:12;shk=wasBoss?14:10}},760);
 info.innerHTML+="<hr><span style='color:#80ffd0'>"+ICON(20)+" Contre réussi : tu pares le coup et ripostes !</span><br>Bonne réponse : <span class='gold'>"+esc(q.a[0])+"</span>"+extra+"<br><span class='dim'>"+esc(q.e)+"</span>";
 save();hud(wasBoss&&!run.boss?hearts()+' · BOSS vaincu':prog());
 setTimeout(function(){if(run!==R0||!info.isConnected)return;scr.appendChild(btn('Suivant ▶',function(){run.i++;if(!wasBoss)run.reg++;next()},'menu'))},1050)}
