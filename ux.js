@@ -1,4 +1,4 @@
-/* v1.49.3 : Suivant a droite, pris en charge sans delai (plus d'apparition parasite) ; bonne et mauvaise reponses affichees ensemble puis estompees ensemble ; texte du contre : main + "CONTRE !" */
+/* v1.49.4 : l'explication est masquee pendant que les reponses restent en place, puis affichee apres leur fondu, puis Suivant (a droite) ; texte du contre : main + "CONTRE !" */
 (function(){
 var st=document.createElement('style');st.textContent=
 '.chwrap{position:relative}'+
@@ -11,16 +11,22 @@ var st=document.createElement('style');st.textContent=
 'button.win.ans.picked.ok,button.win.ans.ok.shine{opacity:1!important;color:#e2ffe9;font-weight:700;text-shadow:0 0 8px rgba(120,255,160,.95),0 0 2px #fff;box-shadow:0 0 0 2px #5dff8f,0 0 18px rgba(93,255,143,.65)}'+
 'button.win.ans.picked.ko{color:#ffe4e4;font-weight:700;text-shadow:0 0 8px rgba(255,130,130,.95),0 0 2px #fff;box-shadow:0 0 0 2px #ff6a6a,0 0 18px rgba(255,90,90,.65)}';
 document.head.appendChild(st);
-scr.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('button.ans'):null;if(b&&!b.disabled)b.classList.add('picked')},true);
+var curInfo=null;
+function splitExpl(info){if(info.querySelector(':scope > .expl'))return;var hr=null,k=info.children,i,d,n,nx;for(i=0;i<k.length;i++)if(k[i].tagName==='HR'){hr=k[i];break}if(!hr)return;
+d=document.createElement('div');d.className='expl';d.style.display='none';info.insertBefore(d,hr);n=hr;while(n){nx=n.nextSibling;d.appendChild(n);n=nx}}
+function arm(){var inf=scr.firstElementChild;if(!inf||inf===curInfo)return;curInfo=inf;try{new MutationObserver(function(){splitExpl(inf)}).observe(inf,{childList:true})}catch(e){}}
+function reveal(){var inf=curInfo,e=inf&&inf.querySelector(':scope > .expl');if(!e)return;e.style.opacity='0';e.style.transition='opacity .35s ease';e.style.display='';void e.offsetWidth;e.style.opacity='1'}
+scr.addEventListener('click',function(e){var t=e.target,b=t&&t.closest?t.closest('button'):null;if(!b)return;if(scr.querySelector('button.ans'))arm();var a=t.closest('button.ans');if(a&&!a.disabled)a.classList.add('picked')},true);
 function isNext(n){return !!(n&&n.tagName==='BUTTON'&&/^\s*Suivant/.test(n.textContent))}
 function handle(b){if(b.dataset.fx)return;var a=scr.querySelectorAll('button.ans'),i,w,pk=null,keep=[],oth=[],good;if(!a.length)return;b.dataset.fx='1';
+if(curInfo&&curInfo.parentNode===scr)splitExpl(curInfo);
 for(i=0;i<a.length;i++)if(a[i].classList.contains('picked'))pk=a[i];
 for(i=0;i<a.length;i++){good=!!a[i].dataset.c||a[i].classList.contains('ok');if(good){a[i].classList.add('ok','shine')}else if(a[i]===pk){a[i].classList.add('ko')}
 if(good||a[i]===pk)keep.push(a[i]);else oth.push(a[i])}
 w=document.createElement('div');w.className='chwrap';scr.insertBefore(w,a[0]);for(i=0;i<a.length;i++)w.appendChild(a[i]);w.appendChild(b);b.classList.add('nextfx');
 function hide(list){for(var j=0;j<list.length;j++){list[j].style.opacity='0';list[j].style.pointerEvents='none'}}
-if(pk){setTimeout(function(){hide(oth)},150);setTimeout(function(){hide(keep)},700);setTimeout(function(){b.classList.add('on')},1000)}
-else{setTimeout(function(){hide(a)},400);setTimeout(function(){b.classList.add('on')},750)}}
+if(pk){setTimeout(function(){hide(oth)},150);setTimeout(function(){hide(keep)},700);setTimeout(reveal,1000);setTimeout(function(){b.classList.add('on')},1400)}
+else{setTimeout(function(){hide(a)},300);setTimeout(reveal,600);setTimeout(function(){b.classList.add('on')},900)}}
 var oa=scr.appendChild;scr.appendChild=function(n){var r=oa.call(this,n);try{if(isNext(n))handle(n)}catch(e){}return r};
 try{new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(isNext(n)){try{handle(n)}catch(e){}}})})}).observe(scr,{childList:true})}catch(e){}
 /* texte du contre : une main et "CONTRE !" */
