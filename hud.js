@@ -1,4 +1,4 @@
-/* v1.49.7 : second canvas sous la scene ; encadre heros elargi, coeurs repartis sur la meme largeur que la barre de charge, etat Paralyse (toile d'araignee) */
+/* v1.49.8 : second canvas sous la scene ; encadre heros elargi, coeurs repartis sur la meme largeur que la barre de charge, etat Paralyse, progression en bonnes reponses (15) */
 (function(){
 var P=Object.getPrototypeOf(cx),oF=P.fillRect,oT=P.fillText,shown=1,lastK=null,hudEl=null,lastQ=null,H2=72,cv2=null,cx2=null,bg2=null;
 cx.fillRect=function(x,y,w,h){if(mode==='quiz'){
@@ -64,10 +64,10 @@ var nm=E.name.replace(/^(un|une|le|la|les)\s+/i,'').replace(/^l['’]/i,'');nm=n
 txt(c,nm,ML,Y[0]+3,'#ffffff','left',11,MW-56);
 txt(c,D?Math.round(ehp*100)+'%':Math.max(0,Math.ceil(ehp*mx-.001))+'/'+mx,MR,Y[0]+3,'#ffb0a0','right',10);
 bar(c,ML,Y[1]-4,MW-16,8,shown,'#ff8a7a','#d02020',D?1:mx);
-var pf=run.boss?(run.bossHits||0)/(run.bossNeed||5):Math.min(run.reg+1,15)/15;
-txt(c,run.boss?'BOSS':'COMBATS',ML,Y[2]+3,run.boss?'#ff9a8a':LB,'left',9);
+var pf=run.boss?(run.bossHits||0)/(run.bossNeed||5):Math.min(run.ok||0,15)/15;
+txt(c,run.boss?'BOSS':'RÉPONSES',ML,Y[2]+3,run.boss?'#ff9a8a':LB,'left',9,48);
 bar(c,ML+50,Y[2]-3,46,6,pf,run.boss?'#ffb090':'#9ad0ff',run.boss?'#e05030':'#4a8ae0',1);
-txt(c,run.boss?(run.bossHits||0)+'/'+(run.bossNeed||5):Math.min(run.reg+1,15)+'/15',MR,Y[2]+3,'#e4f0ff','right',10);
+txt(c,run.boss?(run.bossHits||0)+'/'+(run.bossNeed||5):Math.min(run.ok||0,15)+'/15',MR,Y[2]+3,'#e4f0ff','right',10);
 var hint=E.name==='Un mage noir'||kind==='darkmage'?'Vulnérable à la magie élémentaire':D?'Le sort lui retire la moitié de sa vie':left>0?left+' réponse'+(left>1?'s':'')+' pour l’abattre':'';
 if(hint)txt(c,hint,ML,Y[3]+3,'#d4def8','left',9,MW-16)}
 c.restore()}

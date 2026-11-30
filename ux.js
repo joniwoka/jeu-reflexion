@@ -1,4 +1,4 @@
-/* v1.49.7 : toile d'araignee dessinee sur le heros paralyse ; reponses surlignees qui s'estompent, Suivant a droite, explication masquee puis affichee apres le fondu ; texte du contre : main + "CONTRE !" */
+/* v1.49.8 : fin de partie a 15 bonnes reponses (message N bonnes reponses sur T questions) ; toile d'araignee sur le heros paralyse ; reponses surlignees qui s'estompent, Suivant a droite, explication masquee puis affichee apres le fondu ; texte du contre : main + "CONTRE !" */
 (function(){
 var st=document.createElement('style');st.textContent=
 '.chwrap{position:relative}'+
@@ -16,7 +16,7 @@ function splitExpl(info){if(info.querySelector(':scope > .expl'))return;var hr=n
 d=document.createElement('div');d.className='expl';d.style.display='none';info.insertBefore(d,hr);n=hr;while(n){nx=n.nextSibling;d.appendChild(n);n=nx}}
 function arm(){var inf=scr.firstElementChild;if(!inf||inf===curInfo)return;curInfo=inf;try{new MutationObserver(function(){splitExpl(inf)}).observe(inf,{childList:true})}catch(e){}}
 function reveal(){var inf=curInfo,e=inf&&inf.querySelector(':scope > .expl');if(!e)return;e.style.opacity='0';e.style.transition='opacity .35s ease';e.style.display='';void e.offsetWidth;e.style.opacity='1'}
-scr.addEventListener('click',function(e){var t=e.target,b=t&&t.closest?t.closest('button'):null;if(!b)return;if(b.classList.contains('nextfx')){b.style.setProperty('visibility','hidden','important');var wr=b.parentNode;if(wr&&wr.classList.contains('chwrap'))wr.style.visibility='hidden'}if(scr.querySelector('button.ans'))arm();var a=t.closest('button.ans');if(a&&!a.disabled)a.classList.add('picked')},true);
+scr.addEventListener('click',function(e){var t=e.target,b=t&&t.closest?t.closest('button'):null;if(!b)return;if(b.classList.contains('nextfx')){b.style.setProperty('visibility','hidden','important');var wr=b.parentNode;if(wr&&wr.classList.contains('chwrap'))wr.style.visibility='hidden'}if(scr.querySelector('button.ans'))arm();var a=t.closest('button.ans');if(a&&!a.disabled){a.classList.add('picked');try{if(typeof run!=='undefined'&&run)run.asked=(run.asked||0)+1}catch(er){}}},true);
 function isNext(n){return !!(n&&n.tagName==='BUTTON'&&/^\s*Suivant/.test(n.textContent))}
 function handle(b){if(b.dataset.fx)return;var a=scr.querySelectorAll('button.ans'),i,w,pk=null,keep=[],oth=[],good,ex=scr.querySelector('.chwrap');if(!a.length)return;b.dataset.fx='1';
 if(ex){b.classList.add('nextfx');ex.appendChild(b);var tm=setInterval(function(){if(ex.querySelector('.nextfx.on')||!b.isConnected){b.classList.add('on');clearInterval(tm)}},100);return}
@@ -39,4 +39,7 @@ try{if(typeof run!=='undefined'&&run&&run.web>0&&mode==='quiz'&&sc===2&&typeof w
 webShape(c,x+44,y+58,34*p);c.lineWidth=1;c.globalAlpha=.75;c.beginPath();[[14,36,74,48],[12,60,76,70],[18,82,70,86],[22,24,66,92]].forEach(function(l){c.moveTo(x+l[0],y+l[1]);c.lineTo(x+l[2],y+l[3])});c.stroke();c.restore()}}catch(e){}
 return r};f.__web=1;window.drawHero=f}catch(e){}}
 window.addEventListener('load',function(){setTimeout(webHeroWrap,0)});
+/* fin de partie a 15 bonnes reponses ; message "N bonnes reponses sur T questions" */
+try{var onx=next;next=function(){try{if(run&&!run.over&&!run.boss&&run.hp>0&&(run.ok||0)>=15)return end()}catch(e){}return onx.apply(this,arguments)}}catch(e){}
+try{var oen=end;end=function(){var r=oen.apply(this,arguments);try{var b=scr.firstElementChild;if(b&&run&&b.innerHTML.indexOf('Score')>=0){b.innerHTML=b.innerHTML.replace(/Score : (\d+) bonnes? réponses?/,function(m,n){var k=+n,t=Math.max(run.asked||0,k);return 'Score : '+k+' bonne'+(k>1?'s':'')+' réponse'+(k>1?'s':'')+' sur '+t+' question'+(t>1?'s':'')})}}catch(e){}return r}}catch(e){}
 })();
