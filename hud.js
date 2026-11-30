@@ -1,12 +1,13 @@
-/* v1.45.0 : HUD de combat : heros a gauche (vie, charge, etat, or et equipement), monstre a droite (nom, vie, progression, indice) */
+/* v1.46.0 : scene de combat plus haute (plus d'herbe), panneaux heros (gauche) et monstre (droite) plus bas */
 (function(){
-var P=Object.getPrototypeOf(cx),oF=P.fillRect,oT=P.fillText,shown=1,lastK=null,hudEl=null;
+var P=Object.getPrototypeOf(cx),oF=P.fillRect,oT=P.fillText,shown=1,lastK=null,hudEl=null,EXT=36,BIGH=180+EXT;
 cx.fillRect=function(x,y,w,h){if(mode==='quiz'){
+if(x===0&&y===0&&w===320&&h===180&&cv.height===BIGH)h=BIGH;
 if(x>=8&&x<=80&&((y===8&&w===16&&h===8)||(y===9&&w===14&&h===6)))return;
 if(x===6&&w===70&&h===12&&this.fillStyle==='#0c0c24')return;
 if(kind==='dragon'){var fd=this.fillStyle;if((x===86&&w===148&&h===10)||(x===88&&y===4&&h===6&&(w===144||fd==='#601010'||fd==='#e83030')))return}
 else{var fs=this.fillStyle;if(h===5&&(fs==='#601010'||fs==='#e83030'||(w===2&&fs==='#0c0c24')))return;if(h===7&&fs==='#0c0c24'&&ENM[kind]&&w===ENM[kind].w*2+2)return}}
-return oF.apply(this,arguments)};
+return oF.call(this,x,y,w,h)};
 cx.fillText=function(t){if(mode==='quiz'&&typeof t==='string'&&(t==='CHARGE'||t==='✨ SORT PRÊT !'||t==='DRAGON ANCESTRAL'||t.indexOf('LENT ×')>=0||t.indexOf('FAIBLE ×')>=0))return;return oT.apply(this,arguments)};
 function rr(c,x,y,w,h,r){c.beginPath();if(c.roundRect){c.roundRect(x,y,w,h,r)}else{c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}}
 function txt(c,s,x,y,fill,al,sz,maxw){var f=sz;c.font='bold '+f+'px sans-serif';if(maxw)while(f>6&&c.measureText(s).width>maxw){f--;c.font='bold '+f+'px sans-serif'}
@@ -21,9 +22,16 @@ function bar(c,bx,by,bw,bh,frac,top,bot,ticks){rr(c,bx,by,bw,bh,bh/2);c.fillStyl
 var fw=Math.max(0,bw*Math.min(1,frac));if(fw>1){c.save();rr(c,bx,by,bw,bh,bh/2);c.clip();var g=c.createLinearGradient(0,by,0,by+bh);g.addColorStop(0,top);g.addColorStop(1,bot);c.fillStyle=g;oF.call(c,bx,by,fw,bh);c.fillStyle='rgba(255,255,255,.35)';oF.call(c,bx,by+1,fw,1.5);c.restore()}
 for(var i=1;i<ticks;i++){c.fillStyle='rgba(8,10,32,.85)';oF.call(c,bx+Math.round(bw*i/ticks)-1,by,2,bh)}
 rr(c,bx,by,bw,bh,bh/2);c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=1;c.stroke()}
+function hs(i){var v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)}
+function drawExt(c){if(cv.height!==BIGH)return;var i;c.save();c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;
+try{c.translate(0,BIGH);c.scale(1,-1);c.drawImage(BG.night,0,144,320,EXT,0,0,320,EXT)}catch(e){}
+c.restore();c.save();
+var g=c.createLinearGradient(0,180,0,BIGH);g.addColorStop(0,'rgba(0,10,0,0)');g.addColorStop(1,'rgba(0,10,0,.38)');c.fillStyle=g;oF.call(c,0,180,320,EXT);
+for(i=0;i<60;i++){var x=Math.floor(hs(i+3)*320),y=183+Math.floor(hs(i+90)*31),h=3+Math.floor(hs(i+170)*4);c.fillStyle=i%3?'#3f7a36':'#62a84c';oF.call(c,x,y-h,1,h);oF.call(c,x+2,y-h+1,1,h-1);oF.call(c,x-2,y-h+1,1,h-1)}
+c.restore()}
 var LB='#9db8ee';
 function drawHud(c){
-var PY=133,PH=45,Y=[142,152,162,172],cm=typeof chMax==='function'?chMax():4,i,pulse=.5+.5*Math.sin(T/5),D=kind==='dragon',E=ENM[kind];cm=Math.max(1,Math.min(6,(cm|0)||4));
+var PY=169,PH=45,Y=[178,188,198,208],cm=typeof chMax==='function'?chMax():4,i,pulse=.5+.5*Math.sin(T/5),D=kind==='dragon',E=ENM[kind];cm=Math.max(1,Math.min(6,(cm|0)||4));
 var n=Math.min(run.charge||0,cm),full=n>=cm,hp=Math.max(run.hp,0);
 c.save();
 var LX=4,LW=152,VX=58,VW=84,RT=150;
@@ -48,16 +56,18 @@ var MX=160,MW=156,ML=MX+8,MR=MX+MW-8;
 panel(c,MX,PY,MW,PH,'rgba(255,150,130,.42)');
 if(E&&E.name){if(lastK!==kind){lastK=kind;shown=ehp}shown+=(ehp-shown)*.18;if(Math.abs(shown-ehp)<.004)shown=ehp;
 var mx=D?(run.bossNeed||5):(run.en&&run.en.max?run.en.max:1),left=D?Math.max(0,(run.bossNeed||5)-(run.bossHits||0)):Math.max(0,run.en?run.en.hp:0);
-txt(c,E.name,ML,Y[0]+3,'#ffffff','left',10,MW-60);
+var nm=E.name.replace(/^(un|une|le|la|les|l['’])\s*/i,'');nm=nm.charAt(0).toUpperCase()+nm.slice(1);
+txt(c,nm,ML,Y[0]+3,'#ffffff','left',10,MW-60);
 txt(c,D?Math.round(ehp*100)+'%':Math.max(0,Math.ceil(ehp*mx-.001))+'/'+mx,MR,Y[0]+3,'#ffb0a0','right',9);
 bar(c,ML,Y[1]-3.5,MW-16,7,shown,'#ff8a7a','#d02020',D?1:mx);
 var pf=run.boss?(run.bossHits||0)/(run.bossNeed||5):Math.min(run.reg+1,15)/15;
-txt(c,run.boss?'BOSS':'COMBAT',ML,Y[2]+3,run.boss?'#ff9a8a':LB,'left',8);
+txt(c,run.boss?'BOSS':'COMBATS',ML,Y[2]+3,run.boss?'#ff9a8a':LB,'left',8);
 bar(c,ML+46,Y[2]-2.5,60,5,pf,run.boss?'#ffb090':'#9ad0ff',run.boss?'#e05030':'#4a8ae0',1);
 txt(c,run.boss?(run.bossHits||0)+'/'+(run.bossNeed||5):Math.min(run.reg+1,15)+'/15',MR,Y[2]+3,'#e4f0ff','right',9);
 var hint=E.name==='Un mage noir'||kind==='darkmage'?'Vulnérable à la magie élémentaire':D?'Le sort lui retire la moitié de sa vie':left>0?left+' réponse'+(left>1?'s':'')+' pour l’abattre':'';
 if(hint)txt(c,hint,ML,Y[3]+3,'#c8d4f4','left',8,MW-16)}
 c.restore()}
 var osc=window.scene;
-if(typeof osc==='function')window.scene=function(){osc.apply(this,arguments);try{hudEl=hudEl||document.getElementById('hud');var q=(mode==='quiz'&&run);if(hudEl)hudEl.style.display=q?'none':'';if(q)drawHud(cx)}catch(err){}};
+if(typeof osc==='function')window.scene=function(){var q=(mode==='quiz'&&run),want=q?BIGH:180;try{if(cv.height!==want)cv.height=want}catch(e){}
+osc.apply(this,arguments);try{hudEl=hudEl||document.getElementById('hud');if(hudEl)hudEl.style.display=q?'none':'';if(q){drawExt(cx);drawHud(cx)}}catch(err){}};
 })();

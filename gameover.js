@@ -1,4 +1,4 @@
-/* v1.42.0 : heros a terre (game over) : le corps repose maintenant sur le sol */
+/* v1.46.0 : heros a terre (game over) : le corps repose sur le sol, plus bas dans l'ecran de game over */
 (function(){
 var IM={},BB={},CW=56,CH=46;
 ['paladin','mage'].forEach(function(k){var im=new Image();im.onload=function(){IM[k]=im};im.src='hero_'+k+'.png?v='+(self.APP_VERSION||'0')});
@@ -11,7 +11,7 @@ c.fillStyle='rgba(0,0,0,.35)';c.fillRect(44+b.v0-46,CH-1,b.v1-b.v0+1,2);
 c.save();c.imageSmoothingEnabled=false;c.translate(44,CH-22+b.u0);c.rotate(-Math.PI/2);c.drawImage(im,5*CW,0,CW,CH,-22,-CH,CW,CH);c.restore();
 c.restore();return true}
 function wrap(){var cur=window.drawHero;if(typeof cur!=='function'||cur.__dd)return;
-var f=function(c,x,y,sc,st){if(st&&typeof st==='object'&&st.pose==='dead'){try{if(drawDead(c,x,y,sc,st))return}catch(err){}}return cur.apply(this,arguments)};
+var f=function(c,x,y,sc,st){if(st&&typeof st==='object'&&st.pose==='dead'){var dy=(typeof mode!=='undefined'&&mode==='gameover')?16:0;try{if(drawDead(c,x,y+dy,sc,st))return}catch(err){}}return cur.apply(this,arguments)};
 f.__dd=1;window.drawHero=f}
 wrap();window.addEventListener('load',wrap);
 })();
