@@ -1,4 +1,4 @@
-/* Sprites v1.36.1 : planches PNG (8 images 56x46), arme toujours visible, heros a gauche dans les menus, sort "Pluie d'etoiles" securise */
+/* Sprites v1.36.1 : planches PNG (8 images 56x46), arme toujours visible, heros a gauche dans les menus, sort "Pluie d'etoiles" securise ; v1.49.7 : la pluie d'etoiles tombe de la gauche vers la droite */
 (function(){
 var CW=56,CH=46,SH={},need=2;
 var ORB={0:[29,24],1:[27,20],2:[27,21],3:[27,21],4:[29,21],5:[31,14],6:[35,17],7:[31,25]};
@@ -66,13 +66,13 @@ if(e<KILL){c.globalAlpha=(e<.6?e/.6:1)*(.25+.1*Math.sin(e*14));R(c,76,0,5,48,'#f
 for(i=0;i<8;i++){y=48-((e*60+i*17)%48);R(c,76+rd(Math.sin(e*5+i)*5),rd(y),1,2,'#ffe060')}}
 var N=110;
 for(i=0;i<N;i++){var ts=.6+Math.pow(i/N,.85)*3.0,gx=tx+(rn(i+11)-.5)*o.tw*2.4,gy=Math.max(12,Math.min(136,ty+(rn(i+57)-.35)*o.th*1.5));u=(e-ts)/.5;
-if(u>=0&&u<1){x=gx+(1-u)*120;y=gy-(1-u)*190;
-for(k=1;k<=5;k++){var uu=u-k*.025;if(uu<0)break;c.globalAlpha=.5*(1-k/6);R(c,rd(gx+(1-uu)*120),rd(gy-(1-uu)*190),2,2,'#ffd040')}
+if(u>=0&&u<1){x=gx-(1-u)*120;y=gy-(1-u)*190;
+for(k=1;k<=5;k++){var uu=u-k*.025;if(uu<0)break;c.globalAlpha=.5*(1-k/6);R(c,rd(gx-(1-uu)*120),rd(gy-(1-uu)*190),2,2,'#ffd040')}
 c.globalAlpha=1;sparkle(c,rd(x),rd(y),2+(i%3),i%2?'#fff6a0':'#ffd040')}
 else if(u>=1&&u<1.5){var f=(u-1)*2;c.globalAlpha=1-f;disc(c,rd(gx),rd(gy),rd(5*(1-f))+1,'#fff6c0');for(k=0;k<8;k++)R(c,rd(gx+Math.cos(k*.785)*f*16),rd(gy+Math.sin(k*.785)*f*10),2,2,k%2?'#fff':'#ffd040');c.globalAlpha=1;
 if(!STAR.hit[i]){STAR.hit[i]=1;if(!edead)eflash=Math.max(eflash,3);if(i%5===0)shk=Math.max(shk,4)}}}
-if(e>=3&&e<KILL){u=(e-3)/(KILL-3);x=tx+(1-u)*140;y=ty-(1-u)*220;
-for(k=14;k>=0;k--){var uk=Math.max(0,u-k*.012);c.globalAlpha=(1-k/15)*.5;disc(c,rd(tx+(1-uk)*140),rd(ty-(1-uk)*220),Math.max(2,rd(12-k*.5)),'#ffe060')}
+if(e>=3&&e<KILL){u=(e-3)/(KILL-3);x=tx-(1-u)*140;y=ty-(1-u)*220;
+for(k=14;k>=0;k--){var uk=Math.max(0,u-k*.012);c.globalAlpha=(1-k/15)*.5;disc(c,rd(tx-(1-uk)*140),rd(ty-(1-uk)*220),Math.max(2,rd(12-k*.5)),'#ffe060')}
 c.globalAlpha=.4;disc(c,rd(x),rd(y),22,'#fff0a0');c.globalAlpha=1;disc(c,rd(x),rd(y),12,'#ffe060');disc(c,rd(x),rd(y),8,'#fff');sparkle(c,rd(x),rd(y),16,'#fff')}
 if(e>=KILL){var ee=e-KILL,life=Math.max(0,1-ee/1.2),fa=ee<.08?1:Math.max(0,1-(ee-.08)/.55);
 if(ee<.5){c.globalAlpha=.25*(1-ee/.5);R(c,-8,-8,W+16,H+16,'#ff8020');c.globalAlpha=1}

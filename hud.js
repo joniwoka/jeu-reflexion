@@ -1,4 +1,4 @@
-/* v1.49.0 : second canvas sous la scene ; encadre heros elargi, coeurs repartis sur la meme largeur que la barre de charge (5 coeurs et plus geres) */
+/* v1.49.7 : second canvas sous la scene ; encadre heros elargi, coeurs repartis sur la meme largeur que la barre de charge, etat Paralyse (toile d'araignee) */
 (function(){
 var P=Object.getPrototypeOf(cx),oF=P.fillRect,oT=P.fillText,shown=1,lastK=null,hudEl=null,lastQ=null,H2=72,cv2=null,cx2=null,bg2=null;
 cx.fillRect=function(x,y,w,h){if(mode==='quiz'){
@@ -49,9 +49,9 @@ if(i<n){var g=c.createLinearGradient(0,Y[1]-4,0,Y[1]+4);if(full){g.addColorStop(
 c.fillStyle=g;c.fill();c.shadowBlur=0;c.fillStyle='rgba(255,255,255,.45)';oF.call(c,x+2,Y[1]-3,sw-4,1.5)}
 else{c.fillStyle='rgba(40,60,120,.55)';c.fill();c.strokeStyle='rgba(120,150,220,.35)';c.lineWidth=1;c.stroke()}}
 txt(c,n+'/'+cm,RT,Y[1]+3,full?'#ffe678':'#9cc0ff','right',10);
-var st=run.hp<=1?['Épuisé','#ff7a7a']:run.hp===2?['Fatigué','#ffd070']:['En forme','#8cff9c'];
+var st=run.web>0?['Paralysé','#e8f0ff']:run.hp<=1?['Épuisé','#ff7a7a']:run.hp===2?['Fatigué','#ffd070']:['En forme','#8cff9c'];
 txt(c,'ÉTAT',12,Y[2]+3,LB,'left',9);txt(c,st[0],VX,Y[2]+3,st[1],'left',10);
-var ef=run.slow>0?['🐌 Lent ×'+run.slow,'#d8a0ff']:run.weak>0?['💔 Faible ×'+run.weak,'#ff90b0']:null;
+var ef=run.web>0?['🕸 Toile ×'+run.web,'#e8f0ff']:run.slow>0?['🐌 Lent ×'+run.slow,'#d8a0ff']:run.weak>0?['💔 Faible ×'+run.weak,'#ff90b0']:null;
 if(ef)txt(c,ef[0],RT,Y[2]+3,ef[1],'right',9,56);
 txt(c,'★ '+S.gold+' or',12,Y[3]+3,'#ffd24a','left',10,70);
 var ic=(shTier()?'🛡'+shTier()+' ':'')+(swTier()?'⚔'+swTier()+' ':'')+(hasI('am1')?(run.fled?'📿✗ ':'📿 '):'')+(hasI('gl1')?'🧤':'');

@@ -1,4 +1,4 @@
-/* v1.49.5 : les reponses surlignees s'estompent (opacite forcee), Suivant masque des le clic, doublon rattache au conteneur ; explication masquee puis affichee apres le fondu ; texte du contre : main + "CONTRE !" */
+/* v1.49.7 : toile d'araignee dessinee sur le heros paralyse ; reponses surlignees qui s'estompent, Suivant a droite, explication masquee puis affichee apres le fondu ; texte du contre : main + "CONTRE !" */
 (function(){
 var st=document.createElement('style');st.textContent=
 '.chwrap{position:relative}'+
@@ -32,4 +32,11 @@ var oa=scr.appendChild;scr.appendChild=function(n){var r=oa.call(this,n);try{if(
 try{new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(isNext(n)){try{handle(n)}catch(e){}}})})}).observe(scr,{childList:true})}catch(e){}
 /* texte du contre : une main et "CONTRE !" */
 try{var oT=cx.fillText;cx.fillText=function(t){if(t==='CONTRE : TOUCHE LE HÉROS !'){var f=this.font;this.font='bold 10px sans-serif';var r=oT.apply(this,['👇 CONTRE !'].concat([].slice.call(arguments,1)));this.font=f;return r}return oT.apply(this,arguments)}}catch(e){}
+/* toile d'araignee sur le heros paralyse : le chargeur de sprites remplacait l'ancien dessin, on le remet en dernier */
+function webHeroWrap(){try{var cur=window.drawHero;if(typeof cur!=='function'||cur.__web)return;
+var f=function(c,x,y,sc,st){var r=cur.apply(this,arguments);
+try{if(typeof run!=='undefined'&&run&&run.web>0&&mode==='quiz'&&sc===2&&typeof webShape==='function'){var p=1+Math.sin(T/9)*.03;c.save();c.strokeStyle='#f2f6ff';c.globalAlpha=.85;c.lineWidth=1.4;
+webShape(c,x+44,y+58,34*p);c.lineWidth=1;c.globalAlpha=.75;c.beginPath();[[14,36,74,48],[12,60,76,70],[18,82,70,86],[22,24,66,92]].forEach(function(l){c.moveTo(x+l[0],y+l[1]);c.lineTo(x+l[2],y+l[3])});c.stroke();c.restore()}}catch(e){}
+return r};f.__web=1;window.drawHero=f}catch(e){}}
+window.addEventListener('load',function(){setTimeout(webHeroWrap,0)});
 })();
