@@ -1,4 +1,4 @@
-/* v1.39.2 : Gants de valeur en cuir (1000 or), contre (0,6 s, discret, charge l'epee) : l'ennemi attaque, le heros pare et riposte, distorsion de l'ennemi */
+/* v1.40.0 : Gants de valeur en cuir (1000 or), contre (0,6 s) : barre de contre bien visible, l'ennemi attaque, le heros pare, riposte sur place avec un impact sourd, distorsion de l'ennemi */
 (function(){
 var GL={id:'gl1',t:'Gants de valeur',cost:1000,d:"Active le contre : quand tu te trompes, l'ennemi met 0,6 seconde à attaquer. Touche ton héros avant le coup pour contrer : aucun cœur perdu, le monstre encaisse un coup et ton épée se charge d'un cran."};
 if(typeof ITEMS!=='undefined'&&!ITEMS.some(function(i){return i.id===GL.id}))ITEMS.push(GL);
@@ -9,10 +9,16 @@ for(y=12;y<=14;y++)for(x=3;x<=12;x++)s0(x+ox,y,y===12?'#d8b070':'#8a5a2a');
 [[5,13],[8,13],[11,13]].forEach(function(p){s0(p[0]+ox,p[1],'#f0d8a0')});s0(4+ox,8,L);s0(5+ox,8,L)};
 function ICON(sz){try{return '<img alt="" src="'+mkIc(GL.id)+'" width="'+sz+'" height="'+sz+'" style="image-rendering:pixelated;vertical-align:-4px">'}catch(e){return '🧤'}}
 function owned(){return typeof ownd==='function'?ownd(GL.id):hasI(GL.id)}
-var CT=null,POP=null,SPK=null,DIST=null,TMP=document.createElement('canvas'),CTMS=600,rd=Math.round;
+var CT=null,POP=null,SPK=null,DIST=null,CS=false,TMP=document.createElement('canvas'),CTMS=600,rd=Math.round;
 function glovesOK(){return typeof hasI==='function'&&hasI(GL.id)}
 function target(){var E=ENM[kind],D=kind==='dragon',ex=D?132:312-E.w*2;return{tx:ex+E.w,ty:134-E.h,tw:E.w,th:E.h}}
 function alive(){return run&&!run.over&&mode==='quiz'}
+/* impact sourd : thump grave + souffle de bruit filtre */
+function thud(){if(typeof S==='undefined'||!S.music)return;try{ensure();var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),n=AC.createBufferSource(),b=AC.createBuffer(1,Math.floor(AC.sampleRate*.14),AC.sampleRate),d=b.getChannelData(0),f=AC.createBiquadFilter(),g2=AC.createGain(),i;
+o.type='sine';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(38,t+.22);
+g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.95,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.32);
+for(i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
+n.buffer=b;f.type='lowpass';f.frequency.value=420;g2.gain.setValueAtTime(.55,t);g2.gain.exponentialRampToValueAtTime(.0001,t+.14);n.connect(f);f.connect(g2);g2.connect(AC.destination);n.start(t)}catch(e){}}
 var origAnswer=window.answer;
 function counterStart(args){
 args[1].forEach(function(b){b.disabled=true});
@@ -35,10 +41,10 @@ function setE(){ehp=wasBoss?Math.max(0,run.bossHP)/(run.bossMax||10):Math.max(0,
 eatk=22;if(D){shk=8;eflash=6}
 /* 2) le heros pare le coup au moment du contact : l'ennemi se deforme */
 setTimeout(function(){if(!same())return;blkT=26;SPK={t0:performance.now()};POP={t0:performance.now()};DIST={t0:performance.now(),dur:760};sfx('block');shk=8},200);
-/* 3) il riposte */
-setTimeout(function(){if(!same())return;atk=22;sfx('ok')},440);
-/* 4) l'ennemi encaisse */
-setTimeout(function(){if(!same())return;setE();if(killed)killFx(wasBoss);else{eflash=wasBoss?16:12;shk=wasBoss?10:6}},760);
+/* 3) il riposte SUR PLACE */
+setTimeout(function(){if(!same())return;CS=true;atk=22;setTimeout(function(){CS=false},900)},440);
+/* 4) impact sourd : l'ennemi encaisse */
+setTimeout(function(){if(!same())return;thud();setE();if(killed)killFx(wasBoss);else{eflash=wasBoss?16:12;shk=wasBoss?12:8}},760);
 info.innerHTML+="<hr><span style='color:#80ffd0'>"+ICON(20)+" Contre réussi : tu pares le coup et ripostes !</span><br>Bonne réponse : <span class='gold'>"+esc(q.a[0])+"</span>"+extra+"<br><span class='dim'>"+esc(q.e)+"</span>";
 save();hud(wasBoss&&!run.boss?hearts()+' · BOSS vaincu':prog());
 setTimeout(function(){if(run!==R0||!info.isConnected)return;scr.appendChild(btn('Suivant ▶',function(){run.i++;if(!wasBoss)run.reg++;next()},'menu'))},1050)}
@@ -67,15 +73,19 @@ c.restore()}
 function wrapEnm(){try{Object.keys(ENM).forEach(function(k){var E=ENM[k];if(E.__dz||typeof E.f!=='function')return;var of=E.f;
 E.f=function(c,x,y,s){if(!DIST||c!==cx)return of.apply(this,arguments);try{return drawDist(of,E,c,x,y,s)}catch(err){DIST=null;return of.apply(this,arguments)}};E.__dz=1})}catch(err){}}
 wrapEnm();window.addEventListener('load',wrapEnm);
+/* ---------- barre de contre bien visible, au-dessus du heros ---------- */
 function drawCounter(c){
 var e=(performance.now()-CT.t0)/CTMS;if(e>1)return;
-var o=target(),pulse=.5+.5*Math.sin(e*28);
+var o=target(),pulse=.5+.5*Math.sin(e*28),left=1-e,bx=38,by=36,bw=86,bh=7,col=e<.5?'#7fe8ff':e<.75?'#ffe060':'#ff6a5a',i;
 c.save();
 c.globalAlpha=.08+.1*pulse;disc(c,o.tx,o.ty,rd(o.tw*1.05),'#ff2010');c.globalAlpha=1;
 c.font='bold 15px sans-serif';c.textAlign='center';c.fillStyle='#000';c.fillText('!',o.tx+1,o.ty-o.th-3);c.fillStyle='#ff5a4a';c.fillText('!',o.tx,o.ty-o.th-4);
-c.strokeStyle='#ffe060';c.lineWidth=1;c.globalAlpha=.18+.2*pulse;c.beginPath();c.ellipse(82,88,36,50,0,0,6.283);c.stroke();
-c.globalAlpha=.14;R(c,68,171,44,1,'#ffffff');
-c.globalAlpha=e>.7?.5:.36;R(c,68,171,rd(44*(1-e)),1,e>.7?'#ff8a7a':'#bcd4ff');c.globalAlpha=1;
+c.strokeStyle=col;c.lineWidth=1.5;c.globalAlpha=.3+.35*pulse;c.beginPath();c.ellipse(82,90,38,52,0,0,6.283);c.stroke();
+c.globalAlpha=.95;R(c,bx-2,by-2,bw+4,bh+4,'#0c0c24');R(c,bx-1,by-1,bw+2,bh+2,'#e8ecff');R(c,bx,by,bw,bh,'#252c4c');
+R(c,bx,by,rd(bw*left),bh,col);R(c,bx,by,rd(bw*left),2,'rgba(255,255,255,.6)');
+for(i=1;i<4;i++)R(c,bx+rd(bw*i/4),by,1,bh,'rgba(12,12,36,.55)');
+if(e>.7){c.globalAlpha=.25+.3*pulse;R(c,bx-2,by-2,bw+4,bh+4,'#ff3a2a')}
+c.globalAlpha=1;c.font='bold 8px sans-serif';c.textAlign='center';c.fillStyle='#000';c.fillText('CONTRE : TOUCHE LE HÉROS !',bx+bw/2+1,by-4);c.fillStyle=col;c.fillText('CONTRE : TOUCHE LE HÉROS !',bx+bw/2,by-5);
 c.restore()}
 function drawPop(c){
 var e=(performance.now()-POP.t0)/700;if(e>=1){POP=null;return}
@@ -121,7 +131,9 @@ if(st.amu){R(c,25,20+kn+br,1,2,'#f8d838');R(c,24,22+kn+br,3,3,st.amu===2?'#70789
 R(c,31+(weak?3:1),9+kn+br+((t>>1)%10),1,2,'#9ad8ff');
 c.restore();return true}
 function wrapHero(){var cur=window.drawHero;if(typeof cur!=='function'||cur.__kn)return;
-var f=function(c,x,y,sc,st){if(st&&typeof st==='object'&&(st.pose==='weak'||st.pose==='tired')){try{if(kneelHero(c,x,y,sc,st))return}catch(err){}}return cur.apply(this,arguments)};
+var f=function(c,x,y,sc,st){
+if(CS&&typeof atk==='number'&&atk>0&&typeof lunge==='function'&&y===42&&typeof x==='number')x-=lunge(atk);
+if(st&&typeof st==='object'&&(st.pose==='weak'||st.pose==='tired')){try{if(kneelHero(c,x,y,sc,st))return}catch(err){}}return cur.call(this,c,x,y,sc,st)};
 f.__kn=1;window.drawHero=f}
 wrapHero();window.addEventListener('load',wrapHero);
 })();
