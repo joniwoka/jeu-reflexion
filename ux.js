@@ -1,4 +1,4 @@
-/* v1.49.4 : l'explication est masquee pendant que les reponses restent en place, puis affichee apres leur fondu, puis Suivant (a droite) ; texte du contre : main + "CONTRE !" */
+/* v1.49.5 : les reponses surlignees s'estompent (opacite forcee), Suivant masque des le clic, doublon rattache au conteneur ; explication masquee puis affichee apres le fondu ; texte du contre : main + "CONTRE !" */
 (function(){
 var st=document.createElement('style');st.textContent=
 '.chwrap{position:relative}'+
@@ -16,15 +16,16 @@ function splitExpl(info){if(info.querySelector(':scope > .expl'))return;var hr=n
 d=document.createElement('div');d.className='expl';d.style.display='none';info.insertBefore(d,hr);n=hr;while(n){nx=n.nextSibling;d.appendChild(n);n=nx}}
 function arm(){var inf=scr.firstElementChild;if(!inf||inf===curInfo)return;curInfo=inf;try{new MutationObserver(function(){splitExpl(inf)}).observe(inf,{childList:true})}catch(e){}}
 function reveal(){var inf=curInfo,e=inf&&inf.querySelector(':scope > .expl');if(!e)return;e.style.opacity='0';e.style.transition='opacity .35s ease';e.style.display='';void e.offsetWidth;e.style.opacity='1'}
-scr.addEventListener('click',function(e){var t=e.target,b=t&&t.closest?t.closest('button'):null;if(!b)return;if(scr.querySelector('button.ans'))arm();var a=t.closest('button.ans');if(a&&!a.disabled)a.classList.add('picked')},true);
+scr.addEventListener('click',function(e){var t=e.target,b=t&&t.closest?t.closest('button'):null;if(!b)return;if(b.classList.contains('nextfx')){b.style.setProperty('visibility','hidden','important');var wr=b.parentNode;if(wr&&wr.classList.contains('chwrap'))wr.style.visibility='hidden'}if(scr.querySelector('button.ans'))arm();var a=t.closest('button.ans');if(a&&!a.disabled)a.classList.add('picked')},true);
 function isNext(n){return !!(n&&n.tagName==='BUTTON'&&/^\s*Suivant/.test(n.textContent))}
-function handle(b){if(b.dataset.fx)return;var a=scr.querySelectorAll('button.ans'),i,w,pk=null,keep=[],oth=[],good;if(!a.length)return;b.dataset.fx='1';
+function handle(b){if(b.dataset.fx)return;var a=scr.querySelectorAll('button.ans'),i,w,pk=null,keep=[],oth=[],good,ex=scr.querySelector('.chwrap');if(!a.length)return;b.dataset.fx='1';
+if(ex){b.classList.add('nextfx');ex.appendChild(b);var tm=setInterval(function(){if(ex.querySelector('.nextfx.on')||!b.isConnected){b.classList.add('on');clearInterval(tm)}},100);return}
 if(curInfo&&curInfo.parentNode===scr)splitExpl(curInfo);
 for(i=0;i<a.length;i++)if(a[i].classList.contains('picked'))pk=a[i];
 for(i=0;i<a.length;i++){good=!!a[i].dataset.c||a[i].classList.contains('ok');if(good){a[i].classList.add('ok','shine')}else if(a[i]===pk){a[i].classList.add('ko')}
 if(good||a[i]===pk)keep.push(a[i]);else oth.push(a[i])}
 w=document.createElement('div');w.className='chwrap';scr.insertBefore(w,a[0]);for(i=0;i<a.length;i++)w.appendChild(a[i]);w.appendChild(b);b.classList.add('nextfx');
-function hide(list){for(var j=0;j<list.length;j++){list[j].style.opacity='0';list[j].style.pointerEvents='none'}}
+function hide(list){for(var j=0;j<list.length;j++){list[j].style.setProperty('opacity','0','important');list[j].style.pointerEvents='none'}}
 if(pk){setTimeout(function(){hide(oth)},150);setTimeout(function(){hide(keep)},700);setTimeout(reveal,1000);setTimeout(function(){b.classList.add('on')},1400)}
 else{setTimeout(function(){hide(a)},300);setTimeout(reveal,600);setTimeout(function(){b.classList.add('on')},900)}}
 var oa=scr.appendChild;scr.appendChild=function(n){var r=oa.call(this,n);try{if(isNext(n))handle(n)}catch(e){}return r};
