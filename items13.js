@@ -1,10 +1,10 @@
-/* v1.34.0 : code cache permanent INFINITY (toutes les armes pour une quete) */
+/* v1.39.3 : code cache permanent INFINITY (toutes les armes, accessoires et gants pour une quete) */
 (function(){
-var ALL=WPN.concat(ARM,SCP,TUN,['am1','am2']),SL=[['sw',WPN],['sh',ARM],['sc',SCP],['tu',TUN]];
-function infOn(){if(S.infB)return{ok:true,m:'∞ Infinity est déjà actif : toutes les armes jusqu’à la fin de ta prochaine quête.'};
+var ALL=WPN.concat(ARM,SCP,TUN,['am1','am2','gl1']),SL=[['sw',WPN],['sh',ARM],['sc',SCP],['tu',TUN]];
+function infOn(){if(S.infB)return{ok:true,m:'∞ Infinity est déjà actif : tout l’équipement jusqu’à la fin de ta prochaine quête.'};
 S.infB={o:S.owned.slice(),e:JSON.parse(JSON.stringify(S.eq))};ALL.forEach(function(id){if(!ownd(id))S.owned.push(id)});
 SL.forEach(function(p){S.eq[p[0]]=p[1][p[1].length-1]});ACT();save();
-return{ok:true,m:'∞ Code Infinity accepté : toutes les armes, boucliers, sceptres, tuniques et accessoires sont à toi jusqu’à la fin de ta prochaine quête. Choisis ton équipement dans l’Arsenal.'}}
+return{ok:true,m:'∞ Code Infinity accepté : toutes les armes, boucliers, sceptres, tuniques, accessoires et les gants de valeur sont à toi jusqu’à la fin de ta prochaine quête. Choisis ton équipement dans l’Arsenal.'}}
 function infOff(){var b=S.infB;if(!b)return;var keep=[];if(run&&run.bossDone){var l=S.hero==='mage'?'sc2':'sw2';if(b.o.indexOf(l)<0)keep.push(l)}
 S.owned=S.owned.filter(function(id){return b.o.indexOf(id)>=0||keep.indexOf(id)>=0});S.eq=b.e||{};
 SL.forEach(function(p){if(!S.eq[p[0]]||!ownd(S.eq[p[0]]))S.eq[p[0]]=lastOwned(p[1])});S.infB=null;ACT();save()}
