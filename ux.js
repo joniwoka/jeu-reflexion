@@ -1,4 +1,4 @@
-/* v1.49.11 : musique (coupure nette de l'ancienne piste a chaque changement, theme doux dans tous les menus, silence en galerie et salle de musique, silence apres le jingle) ; dernier monstre battu a la 15e bonne reponse ; toile d'araignee sur le heros paralyse ; reponses surlignees qui s'estompent, Suivant a droite, explication masquee puis affichee apres le fondu ; texte du contre : main + "CONTRE !" */
+/* v1.49.12 : fin de partie impossible avant 15 bonnes reponses ; musique (coupure nette de l'ancienne piste a chaque changement, theme doux dans tous les menus, silence en galerie et salle de musique, silence apres le jingle) ; dernier monstre battu a la 15e bonne reponse ; toile d'araignee sur le heros paralyse ; reponses surlignees qui s'estompent, Suivant a droite, explication masquee puis affichee apres le fondu ; texte du contre : main + "CONTRE !" */
 (function(){
 var st=document.createElement('style');st.textContent=
 '.chwrap{position:relative}'+
@@ -39,8 +39,8 @@ try{if(typeof run!=='undefined'&&run&&run.web>0&&mode==='quiz'&&sc===2&&typeof w
 webShape(c,x+44,y+58,34*p);c.lineWidth=1;c.globalAlpha=.75;c.beginPath();[[14,36,74,48],[12,60,76,70],[18,82,70,86],[22,24,66,92]].forEach(function(l){c.moveTo(x+l[0],y+l[1]);c.lineTo(x+l[2],y+l[3])});c.stroke();c.restore()}}catch(e){}
 return r};f.__web=1;window.drawHero=f}catch(e){}}
 window.addEventListener('load',function(){setTimeout(webHeroWrap,0)});
-/* fin de partie : 15 bonnes reponses ET dernier monstre battu ; message "N bonnes reponses sur T questions" */
-try{var onx=next;next=function(){try{if(run&&!run.over&&!run.boss&&run.hp>0&&(run.ok||0)>=15&&(!run.en||run.en.hp<=0))return end()}catch(e){}return onx.apply(this,arguments)}}catch(e){}
+/* fin de partie : 15 bonnes reponses ET dernier monstre battu (l'ancienne regle des 15 monstres vaincus est neutralisee) ; message "N bonnes reponses sur T questions" */
+try{var onx=next;next=function(){try{if(run&&!run.over){if(run.order&&run.i>=run.order.length-2)run.order=run.order.concat(cycOrder(QUESTIONS.length,45));if(!run.boss&&run.hp>0){if((run.ok||0)>=15&&(!run.en||run.en.hp<=0))return end();if(run.reg>=15)run.reg=14}}}catch(e){}return onx.apply(this,arguments)}}catch(e){}
 try{var oen=end;end=function(){var r=oen.apply(this,arguments);try{var b=scr.firstElementChild;if(b&&run&&b.innerHTML.indexOf('Score')>=0){b.innerHTML=b.innerHTML.replace(/Score : (\d+) bonnes? réponses?/,function(m,n){var k=+n,t=Math.max(run.asked||0,k);return 'Score : '+k+' bonne'+(k>1?'s':'')+' réponse'+(k>1?'s':'')+' sur '+t+' question'+(t>1?'s':'')})}}catch(e){}return r}}catch(e){}
 /* le dernier monstre a juste ce qu'il faut de vie pour tomber a la 15e bonne reponse (installe en dernier pour passer apres les autres monstres) */
 window.addEventListener('load',function(){setTimeout(function(){try{var os=spawn;spawn=function(){var r=os.apply(this,arguments);try{if(run&&run.en&&!run.boss){var need=Math.max(1,15-(run.ok||0));if(run.en.hp>need){run.en.hp=need;run.en.max=need}}}catch(e){}return r}}catch(e){}},0)});
