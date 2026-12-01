@@ -16,3 +16,8 @@ var oa13=abandonRun;abandonRun=function(){var r=run;oa13();if(r&&r.over)infOff()
 var oh13=hud;hud=function(e){oh13(e);var g=document.querySelector('#hud .gold');if(g&&S.infB)g.textContent+=' ∞'};
 if(S.infB){try{grant();ACT();save()}catch(e){}}
 })();
+/* v1.49.14 : plus de notion fille/garcon dans le choix du heros : les mots « Garçon. » et « Fille. » en tete des descriptions sont retires */
+(function(){var RX=/^\s*(Garçon|Garcon|Fille)\s*[.:]\s*/i;
+function clean(root){try{var ds=root.querySelectorAll('.dim'),i,n,t;for(i=0;i<ds.length;i++){n=ds[i].firstChild;if(n&&n.nodeType===3&&RX.test(n.nodeValue)){t=n.nodeValue.replace(RX,'');n.nodeValue=t.charAt(0).toUpperCase()+t.slice(1)}}}catch(e){}}
+try{new MutationObserver(function(){clean(scr)}).observe(scr,{childList:true,subtree:true})}catch(e){}
+clean(scr)})();
