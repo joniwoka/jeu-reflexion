@@ -1,4 +1,4 @@
-/* Sprites v1.36.1 : planches PNG (8 images 56x46), arme toujours visible, heros a gauche dans les menus, sort "Pluie d'etoiles" securise ; v1.49.7 : la pluie d'etoiles tombe de la gauche vers la droite */
+/* Sprites v1.36.1 : planches PNG (8 images 56x46), arme toujours visible, heros a gauche dans les menus, sort "Pluie d'etoiles" securise ; v1.49.7 : la pluie d'etoiles tombe de la gauche vers la droite ; v1.49.17 : le mage lance une boule d'energie sur place (attaque classique) au lieu de foncer et de frapper */
 (function(){
 var CW=56,CH=46,SH={},need=2;
 var ORB={0:[29,24],1:[27,20],2:[27,21],3:[27,21],4:[29,21],5:[31,14],6:[35,17],7:[31,25]};
@@ -24,7 +24,7 @@ else if(pose==='cheer'||pose==='win'){w=pose==='win';hop=Math.round(Math.abs(sin
 else if(pose==='attack'){
 if(mage){fr=p<.3?5:p<.85?6:5;dx=(p>.3&&p<.85)?2:0}
 else if(p<.3){fr=5;dx=-1}else if(p<.55){fr=6;dx=3}else if(p<.82){fr=7;dx=4}else{fr=5}
-if(p>.3&&p<.9)slash=1}
+if(!mage&&p>.3&&p<.9)slash=1}
 else{dy=br}
 c.save();c.translate(st.flip?x+40*sc:x,y);c.scale(st.flip?-sc:sc,sc);
 if(st.special){c.globalAlpha=.22+.1*sin(t/2);disc(c,22,28,27,gcl);c.globalAlpha=.18;disc(c,22,28,18,'#fff');c.globalAlpha=1}
@@ -45,11 +45,28 @@ if(st.block){c.globalAlpha=.7;disc(c,36+dx,28+oy,5,'#fff');c.globalAlpha=1}
 if(pose==='cheer'||pose==='win')for(var j=0;j<6;j++)R(c,Math.round(20+cos(t/20+j*1.05)*22),Math.round(16+sin(t/17+j)*14),2,2,j%2?'#fff':'#ffe060');
 if(run)for(var d=0;d<3;d++)R(c,Math.round(8-((t+d*5)%14)),CH-2-d,2,1,'#c8b890')}
 c.restore()}
+/* ---------- Attaque classique du mage : il reste sur place et lance une boule d'energie ---------- */
+function mageCast(st){return !!(st&&st.pose==='attack'&&!st.special&&typeof S!=='undefined'&&S&&S.hero==='mage')}
+window.mageBallPos=function(p,x,y,sc){
+if(!(p>=.2&&p<=.86)||typeof ENM==='undefined'||typeof kind==='undefined'||!ENM[kind])return null;
+var E=ENM[kind],o=ORB[6],D=kind==='dragon',tx=(D?132:312-E.w*2)+E.w,ty=134-E.h,sx=x+(o[0]+3)*sc,sy=y+o[1]*sc,u=Math.min(1,(p-.2)/.6),e=u*u*(3-2*u);
+return{x:sx+(tx-sx)*e,y:sy+(ty-sy)*e-Math.sin(Math.PI*u)*6,sx:sx,sy:sy,u:u,e:e}};
+function drawBall(c,x,y,sc,st){
+var b=window.mageBallPos(st.p||0,x,y,sc);if(!b)return;
+var el=(st.el&&typeof PXEL!=='undefined')?PXEL[st.el]:null,col=el?el[0]:(['#7ad8ff','#80c0ff','#ffb050','#d890ff'][st.sw||0]||'#7ad8ff'),k,f,t=st.t||0;
+c.save();
+for(k=5;k>=1;k--){f=1-k*.1;c.globalAlpha=.45*(1-k/6);disc(c,Math.round(b.sx+(b.x-b.sx)*f),Math.round(b.sy+(b.y-b.sy)*f),Math.max(2,5-k),col)}
+c.globalAlpha=.35;disc(c,Math.round(b.x),Math.round(b.y),8,col);
+c.globalAlpha=1;disc(c,Math.round(b.x),Math.round(b.y),4+(Math.floor(t/3)%2),col);disc(c,Math.round(b.x),Math.round(b.y),2,'#ffffff');
+if(b.u>=1){c.globalAlpha=.7;disc(c,Math.round(b.x),Math.round(b.y),10,'#ffffff')}
+c.restore()}
 function install(){
 window.drawPaladin=function(c,x,y,sc,st){drawSheet('paladin',c,x,y,sc,st)};
 window.drawMage=function(c,x,y,sc,st){drawSheet('mage',c,x,y,sc,st)};
 window.drawHeroU=function(c,x,y,sc,st,mg){drawSheet(mg?'mage':'paladin',c,x,y,sc,st)};
-window.drawHero=function(c,x,y,sc,st){var m=(typeof mode!=='undefined')?mode:'';if(m==='home'||m==='title'||m==='shop'||m==='gal')x=8;drawSheet((typeof S!=='undefined'&&S&&S.hero==='mage')?'mage':'paladin',c,x,y,sc,st)}}
+window.drawHero=function(c,x,y,sc,st){var m=(typeof mode!=='undefined')?mode:'';if(m==='home'||m==='title'||m==='shop'||m==='gal')x=8;
+var cast=mageCast(st)&&typeof atk!=='undefined'&&atk>0&&typeof lunge==='function';if(cast)x-=lunge(atk);
+drawSheet((typeof S!=='undefined'&&S&&S.hero==='mage')?'mage':'paladin',c,x,y,sc,st);if(cast)drawBall(c,x,y,sc,st)}}
 install();window.addEventListener('load',install);
 /* ---------- Pluie d'etoiles : 1 sort elementaire sur 3, 5 secondes, tue l'ennemi (boss compris) ---------- */
 var STAR=null,DUR=5,KILL=3.8;
