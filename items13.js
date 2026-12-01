@@ -21,3 +21,5 @@ if(S.infB){try{grant();ACT();save()}catch(e){}}
 function clean(root){try{var ds=root.querySelectorAll('.dim'),i,n,t;for(i=0;i<ds.length;i++){n=ds[i].firstChild;if(n&&n.nodeType===3&&RX.test(n.nodeValue)){t=n.nodeValue.replace(RX,'');n.nodeValue=t.charAt(0).toUpperCase()+t.slice(1)}}}catch(e){}}
 try{new MutationObserver(function(){clean(scr)}).observe(scr,{childList:true,subtree:true})}catch(e){}
 clean(scr)})();
+/* v1.49.15 : ecran d'accueil : le sous-titre « Culture générale vidéoludique » est supprime (le titre reste) */
+try{TXH=TXH||{t:pixText('QUÊTE DU SAVOIR',14,'#ffd830','#4a1800')};TXH.s=mkc(1,1)}catch(e){}
