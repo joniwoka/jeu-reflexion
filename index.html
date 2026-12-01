@@ -24,20 +24,39 @@ button.win.ans:disabled:not(.ok):not(.ko){opacity:.5}
 h2{margin:0 0 6px;font-size:18px;color:#ffd24a}
 hr{border:0;border-top:1px solid #2a3148;margin:10px 0}
 .win .win{margin-top:12px}
-#intro{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9999;background:radial-gradient(ellipse at 50% 38%,#1a1450 0,#07041c 58%,#000 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;transition:opacity 1.3s ease,visibility 0s linear 1.3s;animation:itFail .01s 6s forwards}
-#intro .t{font:700 clamp(22px,7vw,40px)/1.2 Georgia,'Times New Roman',serif;letter-spacing:.2em;color:#ffd830;text-align:center;text-shadow:0 0 18px rgba(255,200,60,.7),0 2px 0 #4a1800;opacity:0;transform:scale(.94);animation:itIn 1s .15s ease-out forwards}
-#intro .l{width:0;height:2px;margin-top:16px;background:linear-gradient(90deg,transparent,#ffd830,transparent);animation:itLine 1s .35s ease-out forwards}
+#intro{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9999;background:#04061a;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:opacity 1s steps(6,end),visibility 0s linear 1s;animation:itFail .01s 6s forwards}
+#intro canvas{display:block;width:min(calc(100vw - 16px),544px);height:auto;aspect-ratio:16/9;image-rendering:pixelated;opacity:0;animation:itIn .8s steps(5,end) .1s forwards}
 html.introgo #intro{opacity:0;visibility:hidden}
-html.introgo #intro .t{transform:scale(1.12);filter:blur(4px);transition:transform 1.3s ease,filter 1.3s ease}
-#app{transform-origin:50% 30%}
-html.introgo #app{animation:itApp 1.8s ease-out both}
-@keyframes itIn{to{opacity:1;transform:scale(1)}}
-@keyframes itLine{to{width:min(60vw,260px)}}
-@keyframes itApp{from{filter:brightness(.35) blur(5px);transform:scale(1.05)}to{filter:none;transform:none}}
+html.introgo #app{animation:itApp 1s steps(6,end) both}
+@keyframes itIn{to{opacity:1}}
+@keyframes itApp{from{filter:brightness(.35)}to{filter:none}}
 @keyframes itFail{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#intro{display:none}html.introgo #app{animation:none}}
 </style></head><body>
-<div id="intro"><div class="t">⚔ QUÊTE DU SAVOIR ⚔</div><div class="l"></div></div>
+<div id="intro"><canvas id="introcv" width="320" height="180"></canvas></div>
+<script>(function(){var iv=0;try{var cv=document.getElementById('introcv'),c=cv.getContext('2d'),W=320,H=180,i,x,y,k;c.imageSmoothingEnabled=false;
+function R(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function rn(n){var v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)}
+function disc(cx,cy,r,col){for(var j=-r;j<=r;j++)for(var l=-r;l<=r;l++)if(l*l+j*j<=r*r+r*.6)R(cx+l,cy+j,1,1,col)}
+var sky=['#04061a','#080c30','#0e1448','#161c60','#202878','#2c3490','#3c46a6','#5460bc','#6c78cc'];
+for(i=0;i<sky.length;i++)R(0,i*14,W,14,sky[i]);
+for(i=0;i<120;i++){x=Math.floor(rn(i*3+1)*W);y=Math.floor(Math.pow(rn(i*3+2),1.5)*96);k=rn(i*3+3);R(x,y,1,1,k>.85?'#ffffff':k>.5?'#d8e0ff':'#8a96d8');if(k>.95){R(x-1,y,3,1,'#c8d4ff');R(x,y-1,1,3,'#c8d4ff')}}
+disc(262,34,26,'#202878');disc(262,34,22,'#2c3490');disc(262,34,19,'#dce4ff');disc(262,34,17,'#f2f4ff');disc(255,28,4,'#d0d6f4');disc(268,40,3,'#d0d6f4');
+for(x=0;x<W;x++){y=112+Math.round(Math.sin(x*.035)*7+Math.sin(x*.09)*3);R(x,y,1,H-y,'#242c62')}
+R(150,96,28,22,'#161c60');R(146,90,8,28,'#161c60');R(174,90,8,28,'#161c60');R(160,84,8,34,'#161c60');
+for(i=0;i<4;i++){R(146+i*2,88,1,2,'#161c60');R(174+i*2,88,1,2,'#161c60')}
+R(163,92,2,3,'#ffe060');R(149,98,2,3,'#ffe060');R(177,98,2,3,'#ffe060');
+for(x=0;x<W;x++){y=134+Math.round(Math.sin(x*.05+1)*5);R(x,y,1,H-y,'#0e1448');R(x,y,1,1,'#2a6458')}
+for(x=0;x<W;x+=11){var th=12+Math.floor(rn(x)*10);for(i=0;i<th;i++){var ww=Math.max(1,Math.round((i+1)*.35));R(x+4-ww,150-th+i,ww*2+1,1,i%3?'#16423e':'#0e2c2c')}R(x+3,150,2,5,'#080c30')}
+R(0,156,W,H-156,'#04061a');
+function px(t,size,s,top,bot,line,cy){var m=document.createElement('canvas').getContext('2d');m.font='bold '+size+'px sans-serif';var w=Math.ceil(m.measureText(t).width)+6,h=size+8,tc=document.createElement('canvas');tc.width=w;tc.height=h;var g=tc.getContext('2d');g.font='bold '+size+'px sans-serif';g.textBaseline='top';g.fillStyle='#000';g.fillText(t,3,3);var d=g.getImageData(0,0,w,h).data,ox=Math.round((W-w*s)/2),a=[],j,l,dx,dy;
+for(j=0;j<h;j++)for(l=0;l<w;l++)if(d[(j*w+l)*4+3]>120)a.push([l,j]);
+a.forEach(function(p){for(dx=-1;dx<=1;dx++)for(dy=-1;dy<=1;dy++)if(dx||dy)R(ox+(p[0]+dx)*s,cy+(p[1]+dy)*s,s,s,line)});
+a.forEach(function(p){R(ox+p[0]*s,cy+p[1]*s,s,s,p[1]<h*.5?top:bot)})}
+px('QUÊTE DU SAVOIR',14,2,'#fff0a0','#ffd830','#4a1800',38);
+px('Culture générale vidéoludique',8,2,'#ffffff','#c8d0ff','#201040',76);
+for(x=96;x<224;x++)R(x,112,1,2,Math.abs(x-160)<40?'#ffd830':Math.abs(x-160)<56?'#c08818':'#805808');
+var n=0;iv=setInterval(function(){if(!document.getElementById('intro')){clearInterval(iv);return}n=(n+1)%4;R(138,142,44,6,'#04061a');for(var q=0;q<n&&q<3;q++)R(140+q*14,142,6,6,'#ffd830')},280)}catch(e){if(iv)clearInterval(iv)}})()</script>
 <script>function showErr(m){var d=document.getElementById('err');if(!d){d=document.createElement('pre');d.id='err';d.style.cssText='position:fixed;left:0;right:0;bottom:0;max-height:40%;overflow:auto;margin:0;padding:8px;background:#600;color:#fff;font:12px monospace;z-index:99;white-space:pre-wrap';document.body.appendChild(d)}d.textContent+=m+' | '}window.addEventListener('error',function(e){showErr((e.message||'erreur')+' ('+String(e.filename||'').split('/').pop()+':'+e.lineno+')')});window.addEventListener('unhandledrejection',function(e){showErr('promesse: '+(e.reason&&e.reason.message||e.reason))})</script>
 <script>(function(){var raf=window.requestAnimationFrame,q=[],open=false;window.requestAnimationFrame=function(f){if(open)return raf.call(window,f);q.push(f);return 0};window.__heroOpen=function(){if(open)return;open=true;window.requestAnimationFrame=raf;q.forEach(function(f){raf.call(window,f)});q=[]};setTimeout(window.__heroOpen,4000)})()</script>
 <script>(function(){var t0=Date.now(),done=0,el=document.getElementById('intro'),de=document.documentElement;function go(){if(done)return;done=1;de.classList.add('introgo');setTimeout(function(){if(el&&el.parentNode)el.parentNode.removeChild(el)},2000)}function ready(){setTimeout(go,Math.max(0,1500-(Date.now()-t0)))}var o=window.__heroOpen;window.__heroOpen=function(){if(o)o.apply(this,arguments);ready()};setTimeout(go,4200)})()</script>
