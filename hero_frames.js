@@ -1,4 +1,4 @@
-/* Sprites v1.36.1 : planches PNG (8 images 56x46), arme toujours visible, heros a gauche dans les menus, sort "Pluie d'etoiles" securise ; v1.49.7 : la pluie d'etoiles tombe de la gauche vers la droite ; v1.49.17 : le mage lance une boule d'energie sur place (attaque classique) au lieu de foncer et de frapper */
+/* Sprites v1.36.1 : planches PNG (8 images 56x46), arme toujours visible, heros a gauche dans les menus, sort "Pluie d'etoiles" securise ; v1.49.7 : la pluie d'etoiles tombe de la gauche vers la droite ; v1.49.17 : le mage lance une boule d'energie sur place (attaque classique) au lieu de foncer et de frapper ; v1.49.18 : boule visee au centre reel de l'ennemi, traine en comete */
 (function(){
 var CW=56,CH=46,SH={},need=2;
 var ORB={0:[29,24],1:[27,20],2:[27,21],3:[27,21],4:[29,21],5:[31,14],6:[35,17],7:[31,25]};
@@ -47,18 +47,30 @@ if(run)for(var d=0;d<3;d++)R(c,Math.round(8-((t+d*5)%14)),CH-2-d,2,1,'#c8b890')}
 c.restore()}
 /* ---------- Attaque classique du mage : il reste sur place et lance une boule d'energie ---------- */
 function mageCast(st){return !!(st&&st.pose==='attack'&&!st.special&&typeof S!=='undefined'&&S&&S.hero==='mage')}
+var BB={};
+function enemyCenter(k){
+var E=ENM[k],ex=(k==='dragon'?132:312-E.w*2),ey=134-E.h*2,r=BB[k];
+if(!r){r=[E.w,E.h];
+try{var OX=90,OY=90,w=Math.ceil(E.w*2)+OX+60,h=Math.ceil(E.h*2)+OY+40,cv=document.createElement('canvas'),c,d,i,j,x0=1e9,x1=-1,y0=1e9,y1=-1;
+cv.width=w;cv.height=h;c=cv.getContext('2d');E.f(c,OX,OY,2);d=c.getImageData(0,0,w,h).data;
+for(j=0;j<h;j++)for(i=0;i<w;i++)if(d[(j*w+i)*4+3]>180){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
+if(x1>=0)r=[(x0+x1+1)/2-OX,(y0+y1+1)/2-OY]}catch(err){}
+BB[k]=r}
+return{x:ex+r[0],y:ey+r[1]}}
 window.mageBallPos=function(p,x,y,sc){
 if(!(p>=.2&&p<=.86)||typeof ENM==='undefined'||typeof kind==='undefined'||!ENM[kind])return null;
-var E=ENM[kind],o=ORB[6],D=kind==='dragon',tx=(D?132:312-E.w*2)+E.w,ty=134-E.h,sx=x+(o[0]+3)*sc,sy=y+o[1]*sc,u=Math.min(1,(p-.2)/.6),e=u*u*(3-2*u);
-return{x:sx+(tx-sx)*e,y:sy+(ty-sy)*e-Math.sin(Math.PI*u)*6,sx:sx,sy:sy,u:u,e:e}};
+var o=ORB[6],t=enemyCenter(kind),sx=x+(o[0]+3)*sc,sy=y+o[1]*sc,u=Math.min(1,(p-.2)/.6),e=u*u*(3-2*u);
+return{x:sx+(t.x-sx)*e,y:sy+(t.y-sy)*e-Math.sin(Math.PI*u)*6,sx:sx,sy:sy,u:u,e:e}};
 function drawBall(c,x,y,sc,st){
-var b=window.mageBallPos(st.p||0,x,y,sc);if(!b)return;
-var el=(st.el&&typeof PXEL!=='undefined')?PXEL[st.el]:null,col=el?el[0]:(['#7ad8ff','#80c0ff','#ffb050','#d890ff'][st.sw||0]||'#7ad8ff'),k,f,t=st.t||0;
-c.save();
-for(k=5;k>=1;k--){f=1-k*.1;c.globalAlpha=.45*(1-k/6);disc(c,Math.round(b.sx+(b.x-b.sx)*f),Math.round(b.sy+(b.y-b.sy)*f),Math.max(2,5-k),col)}
-c.globalAlpha=.35;disc(c,Math.round(b.x),Math.round(b.y),8,col);
-c.globalAlpha=1;disc(c,Math.round(b.x),Math.round(b.y),4+(Math.floor(t/3)%2),col);disc(c,Math.round(b.x),Math.round(b.y),2,'#ffffff');
-if(b.u>=1){c.globalAlpha=.7;disc(c,Math.round(b.x),Math.round(b.y),10,'#ffffff')}
+var p=st.p||0,b=window.mageBallPos(p,x,y,sc);if(!b)return;
+var el=(st.el&&typeof PXEL!=='undefined')?PXEL[st.el]:null,col=el?el[0]:(['#7ad8ff','#80c0ff','#ffb050','#d890ff'][st.sw||0]||'#7ad8ff'),t=st.t||0,N=14,k,q,a,i,bx=Math.round(b.x),by=Math.round(b.y);
+c.save();c.globalCompositeOperation='lighter';
+for(k=N;k>=1;k--){q=window.mageBallPos(Math.max(.2,p-k*.012),x,y,sc);if(!q)continue;a=1-k/(N+1);c.globalAlpha=.5*a*a;disc(c,Math.round(q.x),Math.round(q.y),Math.max(1,Math.round(5*a)),col)}
+c.globalAlpha=.16;disc(c,bx,by,12,col);c.globalAlpha=.3;disc(c,bx,by,8,col);
+c.globalCompositeOperation='source-over';c.globalAlpha=1;
+disc(c,bx,by,5,col);disc(c,bx,by,3,'#ffffff');disc(c,bx,by,2,'#ffffff');
+for(i=0;i<3;i++){q=window.mageBallPos(Math.max(.2,p-(4+i*3)*.012),x,y,sc);if(q)R(c,Math.round(q.x+Math.sin(t/2+i*2.1)*4),Math.round(q.y+Math.cos(t/2.3+i*1.7)*4),1,1,i%2?'#ffffff':col)}
+if(b.u>=1){c.globalAlpha=.4;disc(c,bx,by,13,col);c.globalAlpha=.85;disc(c,bx,by,7,'#ffffff')}
 c.restore()}
 function install(){
 window.drawPaladin=function(c,x,y,sc,st){drawSheet('paladin',c,x,y,sc,st)};
