@@ -23,3 +23,5 @@ try{new MutationObserver(function(){clean(scr)}).observe(scr,{childList:true,sub
 clean(scr)})();
 /* v1.49.15 : ecran d'accueil : le sous-titre « Culture générale vidéoludique » est supprime (le titre reste) */
 try{TXH=TXH||{t:pixText('QUÊTE DU SAVOIR',14,'#ffd830','#4a1800')};TXH.s=mkc(1,1)}catch(e){}
+/* v1.49.16 : theme doux du menu sans percussion : l'intensite est plafonnee sous le seuil de la grosse caisse (0,25), decouvert par les tests */
+try{TRK.title.sp.sec.forEach(function(s){if(s.int>.24)s.int=.24})}catch(e){}

@@ -1,0 +1,6 @@
+{
+  "name": "jeu-reflexion",
+  "private": true,
+  "description": "Quete du Savoir : tests de non regression (aucune dependance, Node 18+)",
+  "scripts": { "test": "node tests/run.js" }
+}
