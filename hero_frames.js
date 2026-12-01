@@ -1,4 +1,4 @@
-/* Sprites v1.36.1 : planches PNG (8 images 56x46), arme toujours visible, heros a gauche dans les menus, sort "Pluie d'etoiles" securise ; v1.49.7 : la pluie d'etoiles tombe de la gauche vers la droite ; v1.49.17 : le mage lance une boule d'energie sur place (attaque classique) au lieu de foncer et de frapper ; v1.49.18 : boule visee au centre reel de l'ennemi, traine en comete */
+/* Sprites v1.36.1 : planches PNG (8 images 56x46), arme toujours visible, heros a gauche dans les menus, sort "Pluie d'etoiles" securise ; v1.49.7 : la pluie d'etoiles tombe de la gauche vers la droite ; v1.49.17 : le mage lance une boule d'energie sur place (attaque classique) au lieu de foncer et de frapper ; v1.49.18 : boule visee au centre reel de l'ennemi, traine en comete ; v1.49.20 : le pendentif cyan du collier de fuite n'est plus dessine sur les heros */
 (function(){
 var CW=56,CH=46,SH={},need=2;
 var ORB={0:[29,24],1:[27,20],2:[27,21],3:[27,21],4:[29,21],5:[31,14],6:[35,17],7:[31,25]};
@@ -38,7 +38,6 @@ var oy=dy-hop,ox=dx;
 if(rot===0){
 if(mage){if(st.glow||st.special||el||pose==='attack'||pose==='ready'||pose==='idle'||pose==='cheer'||pose==='win'){var o=ORB[fr]||ORB[0],ocx=Math.round(o[0]+ox),ocy=Math.round(o[1]+oy);c.globalAlpha=.22+.1*sin(t/6);disc(c,ocx,ocy,8,gcl);c.globalAlpha=.4+.15*sin(t/5);disc(c,ocx,ocy,4,'#fff');c.globalAlpha=1}}
 else if(st.glow||st.special||el||pose==='attack'){var b=BLD[fr]||BLD[0];c.globalAlpha=.16+.08*sin(t/6);disc(c,Math.round(b[0]+ox),Math.round(b[1]+oy),6,gcl);c.globalAlpha=1;for(var i=0;i<3;i++)R(c,Math.round(b[0]+ox+cos(t/5+i*2.1)*6),Math.round(b[1]+oy+sin(t/4+i*2.1)*6),1,1,i%2?'#ffffff':gcl)}}
-if(st.amu){R(c,24+ox,20+oy,1,2,'#f8d838');R(c,23+ox,22+oy,3,3,st.amu===2?'#707890':'#40e0ff');if(st.amu===1)R(c,24+ox,23+oy,1,1,'#fff')}
 if(slash){var sx=26+dx,sy=22+oy,a0=-135,a1=-135+185*Math.min(1,Math.max(0,(p-.3)/.55)),rr=mage?26:28,sc2=mage?(el?el[1]:gcl):(swt===3?'#d8a0ff':swt===2?'#ffd060':'#ffffff');for(var a=a0;a<=a1;a+=7){var kk=(a-a0)/(a1-a0||1);c.globalAlpha=.15+.6*kk;R(c,Math.round(sx+cos(a*DEG)*rr),Math.round(sy+sin(a*DEG)*rr),3,3,sc2)}c.globalAlpha=1}
 if(pose==='tired'||pose==='weak')R(c,31+ox,9+oy+((t>>1)%10),1,2,'#9ad8ff');
 if(st.block){c.globalAlpha=.7;disc(c,36+dx,28+oy,5,'#fff');c.globalAlpha=1}
@@ -126,7 +125,8 @@ fl.push({t:"✦ PLUIE D'ÉTOILES ✦",x:30,y:50,c:'#ffe060',life:120});
 info.innerHTML+="<hr><span class='gold'>✦ Une pluie d'étoiles s'abat du ciel ! "+(wasBoss?"Le dragon est anéanti d'un seul coup.":"L'ennemi est anéanti sans combat.")+" +"+g+" or</span>"+extra;
 save();hud(wasBoss&&!run.boss?hearts()+' · BOSS vaincu':prog());
 setTimeout(function(){scr.appendChild(btn('Suivant ▶',function(){run.i++;if(!wasBoss)run.reg++;next()},'menu'))},DUR*1000)}
-var ocs=window.castSpell,oh0=window.heroState0,osc=window.scene;
+var ocs=window.castSpell,oh0=window.heroState0,osc=window.scene,ohs=window.heroState;
+if(typeof ohs==='function')window.heroState=function(){var o=ohs.apply(this,arguments);if(o&&typeof o==='object')o.amu=0;return o};
 if(typeof ocs==='function')window.castSpell=function(bs,info,sp,fb){if(!STAR&&typeof run!=='undefined'&&run&&Array.isArray(bs)&&info&&sp&&typeof sp.remove==='function'&&ENM[kind]&&(run.boss||run.en)&&Math.random()<1/3){try{return castStar(bs,info,sp,fb)}catch(err){STAR=null;if(window.showErr)showErr('etoiles (sort): '+err.message)}}return ocs.apply(this,arguments)};
 if(typeof oh0==='function')window.heroState0=function(){if(STAR){var e=(performance.now()-STAR.t0)/1000;return e<KILL?{pose:'ready',t:T,special:1}:{pose:'cheer',t:T}}return oh0.apply(this,arguments)};
 if(typeof osc==='function')window.scene=function(){osc.apply(this,arguments);if(STAR)safeStar(cx)};
