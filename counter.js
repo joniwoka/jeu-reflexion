@@ -1,4 +1,4 @@
-/* v1.41.0 : Gants de valeur en cuir (1000 or), contre (0,6 s) : barre de contre bien visible, l'ennemi attaque, le heros pare, riposte sur place avec un impact puissant, distorsion de l'ennemi */
+/* v1.41.0 : Gants de valeur en cuir (1000 or), contre (0,6 s) : barre de contre bien visible, l'ennemi attaque, le heros pare, riposte sur place avec un impact puissant, distorsion de l'ennemi ; v1.49.24 : le heros reste vraiment sur place pendant la riposte (la mage ne recule plus) et l'ennemi ne se deforme qu'a l'impact du coup */
 (function(){
 var GL={id:'gl1',t:'Gants de valeur',cost:1000,d:"Active le contre : quand tu te trompes, l'ennemi met 0,6 seconde à attaquer. Touche ton héros avant le coup pour contrer : aucun cœur perdu, le monstre encaisse un coup et ton épée se charge d'un cran."};
 if(typeof ITEMS!=='undefined'&&!ITEMS.some(function(i){return i.id===GL.id}))ITEMS.push(GL);
@@ -39,12 +39,12 @@ else{run.en.hp--;killed=run.en.hp<=0;if(!killed)extra+="<br><span class='dim'>En
 function setE(){ehp=wasBoss?Math.max(0,run.bossHP)/(run.bossMax||10):Math.max(0,run.en.hp)/run.en.max}
 /* 1) l'ennemi se jette sur le heros */
 eatk=22;if(D){shk=8;eflash=6}
-/* 2) le heros pare le coup au moment du contact : l'ennemi se deforme */
-setTimeout(function(){if(!same())return;blkT=26;SPK={t0:performance.now()};POP={t0:performance.now()};DIST={t0:performance.now(),dur:760};sfx('block');shk=8},200);
+/* 2) le heros pare le coup au moment du contact (etincelles) : l'ennemi ne se deforme pas encore */
+setTimeout(function(){if(!same())return;blkT=26;SPK={t0:performance.now()};POP={t0:performance.now()};sfx('block');shk=8},200);
 /* 3) il riposte SUR PLACE */
 setTimeout(function(){if(!same())return;CS=true;atk=22;setTimeout(function(){CS=false},900)},440);
-/* 4) impact puissant : l'ennemi encaisse */
-setTimeout(function(){if(!same())return;if(window.sfxImpact)window.sfxImpact();else thud();setE();if(killed)killFx(wasBoss);else{eflash=wasBoss?16:12;shk=wasBoss?14:10}},760);
+/* 4) impact puissant : l'ennemi encaisse et se deforme (distorsion) seulement maintenant */
+setTimeout(function(){if(!same())return;if(window.sfxImpact)window.sfxImpact();else thud();setE();DIST={t0:performance.now(),dur:760};if(killed)killFx(wasBoss);else{eflash=wasBoss?16:12;shk=wasBoss?14:10}},760);
 info.innerHTML+="<hr><span style='color:#80ffd0'>"+ICON(20)+" Contre réussi : tu pares le coup et ripostes !</span><br>Bonne réponse : <span class='gold'>"+esc(q.a[0])+"</span>"+extra+"<br><span class='dim'>"+esc(q.e)+"</span>";
 save();hud(wasBoss&&!run.boss?hearts()+' · BOSS vaincu':prog());
 setTimeout(function(){if(run!==R0||!info.isConnected)return;scr.appendChild(btn('Suivant ▶',function(){run.i++;if(!wasBoss)run.reg++;next()},'menu'))},1050)}
@@ -132,7 +132,7 @@ R(c,31+(weak?3:1),9+kn+br+((t>>1)%10),1,2,'#9ad8ff');
 c.restore();return true}
 function wrapHero(){var cur=window.drawHero;if(typeof cur!=='function'||cur.__kn)return;
 var f=function(c,x,y,sc,st){
-if(CS&&typeof atk==='number'&&atk>0&&typeof lunge==='function'&&y===42&&typeof x==='number')x-=lunge(atk);
+if(CS&&typeof atk==='number'&&atk>0&&typeof lunge==='function'&&y===42&&typeof x==='number'&&!(st&&typeof st==='object'&&st.pose==='attack'&&!st.special&&typeof S!=='undefined'&&S&&S.hero==='mage'))x-=lunge(atk);
 if(st&&typeof st==='object'&&(st.pose==='weak'||st.pose==='tired')){try{if(kneelHero(c,x,y,sc,st))return}catch(err){}}return cur.call(this,c,x,y,sc,st)};
 f.__kn=1;window.drawHero=f}
 wrapHero();window.addEventListener('load',wrapHero);
