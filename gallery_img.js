@@ -1,12 +1,12 @@
-/* v1.49.21 : la galerie affiche des illustrations (fichiers images a la racine du depot) a la place des dessins par code */
+/* v1.49.21 : la galerie affiche des illustrations (fichiers images a la racine du depot) a la place des dessins par code ; v1.49.22 : titres plus courts */
 (function(){
 var PICS=[
-{id:"i1",t:"Le livre, l'épée et le sceptre",f:"Le livre, l'épée et le sceptre dans un donjon sombre",cost:60},
-{id:"i2",t:"Le héros et son sort du savoir",f:"Le héros et son sort du savoir, de nuit",cost:70},
-{id:"i3",t:"Paladin et mage face aux monstres",f:"Paladin et mage dos à dos face au slime, au golem et au loup spectral",cost:70},
-{id:"i4",t:"La mage assise devant le château",f:"Nouvelle mage assise, regardant le château",cost:80},
-{id:"i5",t:"Nouvelle coupe : blond, mi-longs",f:"Nouvelle coupe : blond, cheveux longs mais pas trop",cost:80},
-{id:"i6",t:"La mage regarde à gauche",f:"Image inversée : la mage regarde à gauche",cost:90}];
+{id:"i1",t:"Livre, épée et sceptre",f:"Le livre, l'épée et le sceptre dans un donjon sombre",cost:60},
+{id:"i2",t:"Le sort du savoir",f:"Le héros et son sort du savoir, de nuit",cost:70},
+{id:"i3",t:"Face aux monstres",f:"Paladin et mage dos à dos face au slime, au golem et au loup spectral",cost:70},
+{id:"i4",t:"La mage au château",f:"Nouvelle mage assise, regardant le château",cost:80},
+{id:"i5",t:"Nouvelle coupe",f:"Nouvelle coupe : blond, cheveux longs mais pas trop",cost:80},
+{id:"i6",t:"Regard à gauche",f:"Image inversée : la mage regarde à gauche",cost:90}];
 if(typeof GAL==='undefined')return;
 GAL.length=0;PICS.forEach(function(p){GAL.push({id:p.id,t:p.t,f:p.f,k:'sword',cost:p.cost})});
 var og=window.gallery;
