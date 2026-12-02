@@ -1,4 +1,4 @@
-/* v1.49.25 : statistiques d'utilisation locales (IndexedDB sur l'appareil) + mode admin cache (code STATS, ou 7 appuis sur le numero de version) avec graphiques */
+/* v1.49.30 : statistiques d'utilisation locales (IndexedDB sur l'appareil) + mode admin cache (code STATS, ou 7 appuis sur le numero de version) avec graphiques et nombre de parties par joueur */
 (function(){
 var DBN='qsv_stats',db=null,queue=[],mem=[],persist=false,seenQ={},bank='?',qAt=0,taps=[];
 function hash(s){var h=5381,i;s=String(s);for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)}
@@ -29,6 +29,17 @@ else if(k==='end'){A.ends++;if(e.win)A.wins++}else if(k==='ab'){A.ab++}});
 A.perEnemy=A.enemies?(A.ok+A.ko)/A.enemies:0;A.rate=(A.ok+A.ko)?A.ok/(A.ok+A.ko):0;A.avgMs=A.msN?A.ms/A.msN:0;A.distinct=Object.keys(A.q).length;
 A.last=[];for(i=13;i>=0;i--){var d=new Date((now||Date.now())-i*86400000);A.last.push({k:dk(d.getTime()),d:d.getDate(),n:A.days[dk(d.getTime())]||0})}
 return A}
+/* ---------- parties par joueur : le joueur actif via la base courante, les autres via leur propre base ---------- */
+function tally(ev,o){o.runs=0;o.ends=0;o.wins=0;ev.forEach(function(e){if(e.k==='run')o.runs++;else if(e.k==='end'){o.ends++;if(e.win)o.wins++}})}
+function runCounts(cb){var Q=window.QPROF,L=Q&&Q.list?Q.list():[],cu=Q&&Q.current?Q.current():null,out=[],i=0;
+if(!L.length){cb(null);return}
+(function next(){if(i>=L.length){cb(out);return}var p=L[i++],o={name:p.name,online:!!p.online,cur:!!(cu&&cu.id===p.id),runs:null,ends:0,wins:0},r;out.push(o);
+if(o.cur){all(function(ev){tally(ev,o);next()});return}
+if(p.legacy||!window.indexedDB){next();return}
+try{r=indexedDB.open('qsv_stats_'+p.id,1)}catch(e){next();return}
+r.onupgradeneeded=function(){try{r.transaction.abort()}catch(e){}};
+r.onerror=function(e){try{e.preventDefault()}catch(x){}o.runs=0;next()};
+r.onsuccess=function(){var d=r.result,q;try{q=d.transaction('ev','readonly').objectStore('ev').getAll();q.onsuccess=function(){tally(q.result||[],o);d.close();next()};q.onerror=function(){d.close();next()}}catch(e){try{d.close()}catch(x){}next()}}})()}
 /* ---------- collecte : on enveloppe les fonctions du jeu sans jamais les casser ---------- */
 function rid(){if(typeof run==='undefined'||!run)return null;if(!run.__sid){run.__sid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);run.__st={q:0,ok:0,ko:0,en:0,t0:Date.now()};log({k:'run',rid:run.__sid,th:bank,hero:(typeof S!=='undefined'&&S.hero)||'paladin',inf:(typeof S!=='undefined'&&S.infB)?1:0})}return run.__sid}
 function enName(){return run.boss?'dragon':((run.en&&run.en.kind)||(typeof kind!=='undefined'?kind:'?'))}
@@ -52,9 +63,12 @@ function vbars(list,col){var c=mkc(320,110),g=c.getContext('2d'),mx=1,i,bw=20,x,
 list.forEach(function(d,i){x=8+i*22;h=Math.round(70*d.n/mx);y=86-h;g.fillStyle='#252c4c';g.fillRect(x,16,bw-4,70);g.fillStyle=col;g.fillRect(x,y,bw-4,h);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x,y,bw-4,h?1:0);g.fillStyle='#ffd24a';g.fillText(d.n?d.n:'',x+8,y-6<10?10:y-6);g.fillStyle='#9aa6c4';g.fillText(d.d,x+8,98)});return c}
 function pct(v){return Math.round(v*100)+'%'}
 function css(){if(document.getElementById('qstcss'))return;var s=document.createElement('style');s.id='qstcss';s.textContent='.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.sc{background:#10142a;border:1px solid #2a3148;border-radius:10px;padding:8px 10px}.sc b{display:block;font-size:20px;color:#ffd24a}.sc span{font-size:12px;color:#9aa6c4}';document.head.appendChild(s)}
-function render(A,qt){css();var els=[],o,b,rows;
+function render(A,qt,R){css();var els=[],o,b,rows;
 els.push(box('<h2>📊 Statistiques (cet appareil)</h2><div class="dim">Mode admin caché. Données enregistrées dans la base IndexedDB de cet appareil ; '+(persist?'elles sont conservées.':'⚠ stockage indisponible : elles seront perdues à la fermeture.')+'</div>'));
 b=box('<b>Vue d’ensemble</b><div class="sg">'+[[A.runs,'parties lancées'],[A.ends?pct(A.wins/A.ends):'—','victoires ('+A.wins+'/'+A.ends+')'],[A.ok+A.ko,'réponses données'],[pct(A.rate),'bonnes réponses'],[A.enemies,'ennemis rencontrés'],[A.enemies?A.perEnemy.toFixed(1):'—','questions par ennemi'],[A.avgMs?(A.avgMs/1000).toFixed(1)+' s':'—','temps moyen par réponse'],[A.distinct,'questions différentes vues']].map(function(x){return '<div class="sc"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('')+'</div>');els.push(b);
+if(R&&R.length){var pr=R.slice().sort(function(a,b){return(b.runs||0)-(a.runs||0)}),mxp=1;pr.forEach(function(r){if(r.runs>mxp)mxp=r.runs});
+rows=pr.map(function(r){return{l:r.name+(r.cur?' ●':''),v:r.runs||0,max:mxp,t:(r.runs===null?'—':r.runs+' p.')+(r.online?' ☁':''),c:'#4f8cff'}});
+o=box('<b>Parties par joueur</b><div class="dim">Parties lancées sur cet appareil (● joueur actuel, ☁ sauvegarde en ligne). « — » : le joueur d’avant les profils n’est lisible que lorsqu’il est le joueur actuel.</div>');o.appendChild(hbars(rows,70,'#4f8cff'));els.push(o)}
 o=box('<b>Parties lancées, 14 derniers jours</b>');o.appendChild(vbars(A.last,'#4f8cff'));els.push(o);
 rows=Object.keys(A.th).map(function(k){var t=A.th[k],n=t.ok+t.ko;return{l:k,v:n?t.ok/n*100:0,t:(n?Math.round(t.ok/n*100):0)+'% · '+t.runs+' p.',c:'#4fd08c'}}).sort(function(a,b){return b.v-a.v});
 o=box('<b>Réussite par quiz (thème choisi)</b><div class="dim">% de bonnes réponses · nombre de parties</div>');o.appendChild(hbars(rows,70,'#4fd08c'));els.push(o);
@@ -68,11 +82,11 @@ els.push(btn('⬇ Exporter les données (JSON)',exportJson,'menu'));
 els.push(btn('🗑 Effacer les statistiques',function(){if(!confirm('Effacer toutes les statistiques de cet appareil ?'))return;clearAll(function(){openAdmin()})},'menu'));
 els.push(btn('◀ Menu principal',function(){title()},'menu'));
 set.apply(null,els)}
-function openAdmin(){try{mode='title';hud();all(function(ev,qt){try{render(agg(ev,Date.now()),qt)}catch(e){if(window.showErr)showErr('statistiques: '+e.message)}})}catch(e){if(window.showErr)showErr('statistiques: '+e.message)}}
+function openAdmin(){try{mode='title';hud();all(function(ev,qt){try{var A=agg(ev,Date.now()),done=function(R){try{render(A,qt,R)}catch(e){if(window.showErr)showErr('statistiques: '+e.message)}};try{window.QSTATS.runCounts(done)}catch(e){done(null)}}catch(e){if(window.showErr)showErr('statistiques: '+e.message)}})}catch(e){if(window.showErr)showErr('statistiques: '+e.message)}}
 function exportJson(){all(function(ev,qt){try{var b=new Blob([JSON.stringify({exported:new Date().toISOString(),version:self.APP_VERSION,events:ev,questions:qt})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='quete-savoir-stats.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){}})}
 function clearAll(cb){mem=[];queue=[];seenQ={};openDB(function(d){if(!d){cb();return}try{var tx=d.transaction(['ev','qt'],'readwrite');tx.objectStore('ev').clear();tx.objectStore('qt').clear();tx.oncomplete=cb;tx.onerror=cb}catch(e){cb()}})}
 if(typeof redeemCode==='function'){var orc=redeemCode;redeemCode=function(raw){var c=String(raw||'').trim().toUpperCase().split(' ').join('');if(c==='STATS'){setTimeout(openAdmin,400);return{ok:true,m:'📊 Mode admin des statistiques : ouverture…'}}return orc.apply(this,arguments)}}
 document.addEventListener('click',function(e){try{var t=e.target,now=Date.now();if(t&&t.closest&&t.closest('#hud')&&/^v\d+\.\d+\.\d+/.test((t.textContent||'').trim())){taps=taps.filter(function(x){return now-x<4000});taps.push(now);if(taps.length>=7){taps=[];openAdmin()}}}catch(err){}},true);
 window.addEventListener('pagehide',flush);document.addEventListener('visibilitychange',function(){if(document.hidden)flush()});
-window.QSTATS={agg:agg,hash:hash,open:openAdmin,all:all,log:log,flush:flush};
+window.QSTATS={agg:agg,hash:hash,open:openAdmin,all:all,log:log,flush:flush,runCounts:runCounts};
 })();
