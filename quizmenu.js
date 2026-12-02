@@ -1,0 +1,27 @@
+/* v1.49.28 : menu principal : les themes en avant. Les themes de la page « Choisis ta quete » deviennent de grandes tuiles (icone + nom + nombre de questions) directement dans le menu principal ; Arsenal, Musique, Galerie, Options restent en petites tuiles. Les boutons d'origine sont reutilises tels quels (aucune liste de themes en dur). */
+(function(){
+var COL=['#4f8cff','#3fbf7f','#e0a030','#d0605a','#9a70e0','#40b8c8','#e07ab0','#8aa0b8'],tpOrig=null;
+function css(){if(document.getElementById('qzcss'))return;var s=document.createElement('style');s.id='qzcss';
+s.textContent='.qzh{margin:14px 2px 0;font-size:17px;font-weight:700;color:#ffd24a}.qzp{margin:2px 2px 0;font-size:13px;color:#9aa6c4}.qz{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.qz>button.win{margin:0;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:10px 8px;border-top:4px solid var(--qc,#4f8cff);background:linear-gradient(180deg,#232a42,#1b2030)}.qz>button.win:active{background:#2b3552}.qz>button.win:last-child:nth-child(odd){grid-column:1/-1;min-height:84px;flex-direction:row;gap:14px}.qzi{font-size:38px;line-height:1}.qzn{font-size:16px;font-weight:700;color:#fff}.qzs{font-size:12px;color:#9aa6c4}';
+document.head.appendChild(s)}
+function plain(h){return String(h||'').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim()}
+function isUtil(t){return /Menu principal|Retour|◀/.test(t)}
+function parts(b){var h=String(b.innerHTML||''),m=/<span[^>]*class=['"]?dim['"]?[^>]*>([\s\S]*?)<\/span>/.exec(h),sub=m?plain(m[1]).replace(/^\(|\)$/g,''):'',t=plain(m?h.replace(m[0],''):h),mm=/^(\S+)\s+([\s\S]+)$/.exec(t),icon='📚',name=t;
+if(mm&&!/[A-Za-zÀ-ÿ0-9]/.test(mm[1])){icon=mm[1];name=mm[2]}
+return{icon:icon,name:name,sub:sub}}
+function tile(b,i){var p=parts(b);b.innerHTML='';b.className='win qzt';b.style.setProperty('--qc',COL[i%COL.length]);
+[['qzi',p.icon],['qzn',p.name],p.sub?['qzs',p.sub]:null].forEach(function(x){if(!x)return;var s=document.createElement('span');s.className=x[0];s.textContent=x[1];b.appendChild(s)});return b}
+function collect(){if(typeof tpOrig!=='function')return null;tpOrig();
+var btns=[].slice.call(scr.children||[]).filter(function(e){return e.tagName==='BUTTON'&&!isUtil(plain(e.innerHTML))}),ci=scr.querySelector('#codeIn');
+return{btns:btns,code:ci?ci.parentNode:null}}
+function decorate(Q){if(!Q||!Q.btns.length)return;
+var start=[].slice.call(scr.children||[]).filter(function(e){return e.tagName==='BUTTON'&&/Commencer|Nouvelle qu/i.test(plain(e.innerHTML))})[0];if(!start)return;
+var wrap=document.createElement('div'),h=document.createElement('div'),p=document.createElement('div'),g=document.createElement('div');
+wrap.className='qzw';h.className='qzh';h.textContent='📚 Choisis ton thème';p.className='qzp';p.textContent='Chaque bonne réponse te fait avancer dans la quête.';g.className='qz';
+Q.btns.forEach(function(b,i){g.appendChild(tile(b,i))});wrap.appendChild(h);wrap.appendChild(p);wrap.appendChild(g);scr.replaceChild(wrap,start);
+if(Q.code){var q=scr.querySelector('.qprof');if(q)scr.insertBefore(Q.code,q);else scr.appendChild(Q.code)}}
+window.addEventListener('load',function(){try{css();
+if(typeof themePick==='function'&&typeof title==='function'){tpOrig=themePick;var ot=title;
+title=function(){var Q=null;try{Q=collect()}catch(e){}var r=ot.apply(this,arguments);try{decorate(Q)}catch(e){}return r};
+themePick=function(){return title()}}}catch(e){}});
+})();
