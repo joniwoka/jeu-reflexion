@@ -1,4 +1,4 @@
-/* v1.50.10 : menu principal : les themes en avant. Les themes de la page « Choisis ta quete » deviennent de grandes tuiles (icone + nom + nombre de questions) directement dans le menu principal ; Arsenal, Musique, Galerie, Options restent en petites tuiles. Les boutons d'origine sont reutilises tels quels (aucune liste de themes en dur). v1.50.1 : le choix du heros (Paladin / Mage) reste dans le menu principal. v1.50.2 : le code CIVIC (test civique cache) charge civic.js a la demande et lance le test. v1.50.3 : le choix du heros est au-dessus des themes ; pour le joueur « test », le seul theme affiche est le test civique (plus besoin du code). v1.50.4 : le test civique compte 200 questions (civic.js puis civic2.js, charges l'un apres l'autre) et se joue en series de 40 questions. v1.50.6 : joueur « test » : plus de saisie de code (zone masquee et codes refuses) et 8 coeurs en debut de partie. v1.50.7 : 8 coeurs aussi a la 1re question (methode INFINITY). v1.50.8 : 8 coeurs pleins a la 1re image. v1.50.9 : les 8 coeurs pleins sont imposes a CHAQUE image tant que le joueur n'a pas encore repondu a une question. v1.50.10 : pas de boss (dragon) dans l'epreuve civique, pour tous les joueurs : le declencheur du boss (run.bossAt) est neutralise a chaque image tant que le theme est « civic ». */
+/* v1.50.11 : menu principal : les themes en avant. Les themes de la page « Choisis ta quete » deviennent de grandes tuiles (icone + nom + nombre de questions) directement dans le menu principal ; Arsenal, Musique, Galerie, Options restent en petites tuiles. Les boutons d'origine sont reutilises tels quels (aucune liste de themes en dur). v1.50.1 : le choix du heros (Paladin / Mage) reste dans le menu principal. v1.50.2 : le code CIVIC (test civique cache) charge civic.js a la demande et lance le test. v1.50.3 : le choix du heros est au-dessus des themes ; pour le joueur « test », le seul theme affiche est le test civique (plus besoin du code). v1.50.4 : le test civique compte 200 questions (civic.js puis civic2.js, charges l'un apres l'autre) et se joue en series de 40 questions. v1.50.6 : joueur « test » : plus de saisie de code (zone masquee et codes refuses) et 8 coeurs en debut de partie. v1.50.7 : 8 coeurs aussi a la 1re question (methode INFINITY). v1.50.8 : 8 coeurs pleins a la 1re image. v1.50.9 : les 8 coeurs pleins sont imposes a CHAQUE image tant que le joueur n'a pas encore repondu a une question. v1.50.10 : pas de boss (dragon) dans l'epreuve civique, pour tous les joueurs : le declencheur du boss (run.bossAt) est neutralise a chaque image tant que le theme est « civic ». v1.50.11 : epreuve civique : pas de mage noir non plus (dark.js n'en fait pas apparaitre apres un mage noir : on declare toujours que le dernier etait un mage noir) ; potion de guerison (+1 coeur, bue aussitot) avec 1 chance sur 10 quand un monstre est battu et que le heros n'a pas tous ses coeurs. Un monstre tue par un sort ou une fuite ne compte pas dans les questions posees : run.asked ne monte qu'au clic sur une reponse (ux.js). */
 (function(){
 var COL=['#4f8cff','#3fbf7f','#e0a030','#d0605a','#9a70e0','#40b8c8','#e07ab0','#8aa0b8'],tpOrig=null;
 function css(){if(document.getElementById('qzcss'))return;var s=document.createElement('style');s.id='qzcss';
@@ -38,13 +38,30 @@ function hookCivic(){if(typeof redeemCode!=='function')return;var orc=redeemCode
 redeemCode=function(raw){if(isTest())return{ok:false,m:'Les codes sont désactivés pour ce joueur.'};var c=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');if(c==='CIVIC'){loadCivic();return{ok:true,m:'🇫🇷 Test civique : 200 questions du livret du citoyen, séries de 40. Chargement…'}}return orc.apply(this,arguments)}}
 function give8(){if(isTest()&&typeof run!=='undefined'&&run&&!run.hp8){run.hp8=1;run.hp=Math.max(run.hp||0,8);run.maxhp=Math.max(run.maxhp||0,8)}}
 /* epreuve civique : jamais de boss (le dragon se declenche quand run.reg atteint run.bossAt ; -1 = pas de boss) */
-function noBoss(){try{if(typeof curBank!=='undefined'&&curBank==='civic'&&typeof run!=='undefined'&&run&&!run.boss&&!run.over)run.bossAt=-1}catch(e){}}
+function civ(){return typeof curBank!=='undefined'&&curBank==='civic'&&typeof run!=='undefined'&&run&&!run.over}
+function noBoss(){try{if(civ()&&!run.boss)run.bossAt=-1}catch(e){}}
+/* epreuve civique : jamais de mage noir (dark.js n'en fait pas apparaitre juste apres un mage noir : on declare que le dernier en etait un) */
+function noDarkBefore(){try{if(civ())run.lastDark=true}catch(e){}}
+function noDarkAfter(){try{if(civ()&&run.en&&run.en.kind==='darkmage'){run.en={kind:'wolf',hp:2,max:2};run.lastDark=false}}catch(e){}}
+/* epreuve civique : 1 monstre battu sur 10 laisse une potion de guerison (+1 coeur, bue aussitot) si le heros n'a pas tous ses coeurs ; pas de double potion avec celle de game.js (35 % sous 4 coeurs) */
+function potion(boss){try{if(!civ()||boss||run.boss)return;
+var p=run.potions||0;if(p>(run.potKill||0)){run.potKill=p;return}
+var cap=Math.max(run.maxhp||0,4);if(!(run.hp>0&&run.hp<cap))return;if(!(Math.random()<0.1))return;
+run.hp++;run.potions=p+1;run.potKill=run.potions;
+try{sfxx('heal')}catch(e){}
+try{fl.push({t:'+1 ♥',x:50,y:60,c:'#60ff90',life:60})}catch(e){}
+try{var inf=scr.firstChild;if(inf&&typeof inf.innerHTML==='string')inf.innerHTML+="<br><span style='color:#80ff9a'>🧪 Le monstre laisse une potion de guérison : +1 ♥ (bue aussitôt)</span>"}catch(e){}
+try{hud(prog())}catch(e){}}catch(e){}}
 function hookStart(){if(typeof startQuiz==='function'){var osq=startQuiz;
 startQuiz=function(){var r=osq.apply(this,arguments);try{give8()}catch(e){}noBoss();return r}}
 if(typeof ask==='function'){var oas=ask;
 ask=function(){try{give8()}catch(e){}noBoss();return oas.apply(this,arguments)}}
 if(typeof next==='function'){var onx=next;
-next=function(){noBoss();return onx.apply(this,arguments)}}}
+next=function(){noBoss();return onx.apply(this,arguments)}}
+if(typeof spawn==='function'){var osp=spawn;
+spawn=function(){noDarkBefore();var r=osp.apply(this,arguments);noDarkAfter();return r}}
+if(typeof killFx==='function'){var okf=killFx;
+killFx=function(b){var r=okf.apply(this,arguments);potion(b);return r}}}
 /* a CHAQUE image tant qu'aucune reponse n'a ete donnee (run.asked, compte par ux.js au clic sur une reponse) : 8 coeurs pleins. Aucun degat n'est possible avant la 1re reponse, donc rien n'est annule. */
 function hookScene(){var osc=window.scene;if(typeof osc!=='function')return;
 window.scene=function(){try{noBoss();if(isTest()&&typeof run!=='undefined'&&run&&!run.over&&!(run.asked>0)){run.hp=Math.max(run.hp||0,8);run.maxhp=Math.max(run.maxhp||0,8)}}catch(e){}return osc.apply(this,arguments)}}
