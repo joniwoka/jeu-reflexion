@@ -42,6 +42,7 @@ const ITEMS_STUB = `
 var WPN=[],ARM=[],SCP=[],TUN=[],TXH=null;
 function ownd(){return false} function ACT(){} function save(){} function lastOwned(){return ''}
 function redeemCode(){} function abandonRun(){} function hud(){}
+function ask(){}
 function mkc(w,h){return{width:w,height:h}} function pixText(t,px){return{width:t.length*px/2,height:px+8,text:t}}
 `;
 
