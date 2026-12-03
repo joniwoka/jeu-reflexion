@@ -1,4 +1,4 @@
-/* v1.50.9 : menu principal : les themes en avant. Les themes de la page « Choisis ta quete » deviennent de grandes tuiles (icone + nom + nombre de questions) directement dans le menu principal ; Arsenal, Musique, Galerie, Options restent en petites tuiles. Les boutons d'origine sont reutilises tels quels (aucune liste de themes en dur). v1.50.1 : le choix du heros (Paladin / Mage) reste dans le menu principal. v1.50.2 : le code CIVIC (test civique cache) charge civic.js a la demande et lance le test. v1.50.3 : le choix du heros est au-dessus des themes ; pour le joueur « test », le seul theme affiche est le test civique (plus besoin du code). v1.50.4 : le test civique compte 200 questions (civic.js puis civic2.js, charges l'un apres l'autre) et se joue en series de 40 questions. v1.50.6 : joueur « test » : plus de saisie de code (zone masquee et codes refuses) et 8 coeurs en debut de partie. v1.50.7 : 8 coeurs aussi a la 1re question (methode INFINITY). v1.50.8 : 8 coeurs pleins a la 1re image. v1.50.9 : les 8 coeurs pleins sont imposes a CHAQUE image tant que le joueur n'a pas encore repondu a une question (aucun degat n'est possible avant), donc meme si un autre script remplace ou remet la vie a 4 apres le depart. */
+/* v1.50.10 : menu principal : les themes en avant. Les themes de la page « Choisis ta quete » deviennent de grandes tuiles (icone + nom + nombre de questions) directement dans le menu principal ; Arsenal, Musique, Galerie, Options restent en petites tuiles. Les boutons d'origine sont reutilises tels quels (aucune liste de themes en dur). v1.50.1 : le choix du heros (Paladin / Mage) reste dans le menu principal. v1.50.2 : le code CIVIC (test civique cache) charge civic.js a la demande et lance le test. v1.50.3 : le choix du heros est au-dessus des themes ; pour le joueur « test », le seul theme affiche est le test civique (plus besoin du code). v1.50.4 : le test civique compte 200 questions (civic.js puis civic2.js, charges l'un apres l'autre) et se joue en series de 40 questions. v1.50.6 : joueur « test » : plus de saisie de code (zone masquee et codes refuses) et 8 coeurs en debut de partie. v1.50.7 : 8 coeurs aussi a la 1re question (methode INFINITY). v1.50.8 : 8 coeurs pleins a la 1re image. v1.50.9 : les 8 coeurs pleins sont imposes a CHAQUE image tant que le joueur n'a pas encore repondu a une question. v1.50.10 : pas de boss (dragon) dans l'epreuve civique, pour tous les joueurs : le declencheur du boss (run.bossAt) est neutralise a chaque image tant que le theme est « civic ». */
 (function(){
 var COL=['#4f8cff','#3fbf7f','#e0a030','#d0605a','#9a70e0','#40b8c8','#e07ab0','#8aa0b8'],tpOrig=null;
 function css(){if(document.getElementById('qzcss'))return;var s=document.createElement('style');s.id='qzcss';
@@ -37,13 +37,17 @@ var s=document.createElement('script');s.src=CIVIC_FILES[i++]+'?v='+(self.APP_VE
 function hookCivic(){if(typeof redeemCode!=='function')return;var orc=redeemCode;
 redeemCode=function(raw){if(isTest())return{ok:false,m:'Les codes sont désactivés pour ce joueur.'};var c=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');if(c==='CIVIC'){loadCivic();return{ok:true,m:'🇫🇷 Test civique : 200 questions du livret du citoyen, séries de 40. Chargement…'}}return orc.apply(this,arguments)}}
 function give8(){if(isTest()&&typeof run!=='undefined'&&run&&!run.hp8){run.hp8=1;run.hp=Math.max(run.hp||0,8);run.maxhp=Math.max(run.maxhp||0,8)}}
+/* epreuve civique : jamais de boss (le dragon se declenche quand run.reg atteint run.bossAt ; -1 = pas de boss) */
+function noBoss(){try{if(typeof curBank!=='undefined'&&curBank==='civic'&&typeof run!=='undefined'&&run&&!run.boss&&!run.over)run.bossAt=-1}catch(e){}}
 function hookStart(){if(typeof startQuiz==='function'){var osq=startQuiz;
-startQuiz=function(){var r=osq.apply(this,arguments);try{give8()}catch(e){}return r}}
+startQuiz=function(){var r=osq.apply(this,arguments);try{give8()}catch(e){}noBoss();return r}}
 if(typeof ask==='function'){var oas=ask;
-ask=function(){try{give8()}catch(e){}return oas.apply(this,arguments)}}}
+ask=function(){try{give8()}catch(e){}noBoss();return oas.apply(this,arguments)}}
+if(typeof next==='function'){var onx=next;
+next=function(){noBoss();return onx.apply(this,arguments)}}}
 /* a CHAQUE image tant qu'aucune reponse n'a ete donnee (run.asked, compte par ux.js au clic sur une reponse) : 8 coeurs pleins. Aucun degat n'est possible avant la 1re reponse, donc rien n'est annule. */
 function hookScene(){var osc=window.scene;if(typeof osc!=='function')return;
-window.scene=function(){try{if(isTest()&&typeof run!=='undefined'&&run&&!run.over&&!(run.asked>0)){run.hp=Math.max(run.hp||0,8);run.maxhp=Math.max(run.maxhp||0,8)}}catch(e){}return osc.apply(this,arguments)}}
+window.scene=function(){try{noBoss();if(isTest()&&typeof run!=='undefined'&&run&&!run.over&&!(run.asked>0)){run.hp=Math.max(run.hp||0,8);run.maxhp=Math.max(run.maxhp||0,8)}}catch(e){}return osc.apply(this,arguments)}}
 window.addEventListener('load',function(){try{hookCivic()}catch(e){}try{hookStart()}catch(e){}try{hookScene()}catch(e){}try{css();
 if(typeof themePick==='function'&&typeof title==='function'){tpOrig=themePick;var ot=title;
 title=function(){var Q=null;try{Q=collect()}catch(e){}var r=ot.apply(this,arguments);try{decorate(Q)}catch(e){}return r};
