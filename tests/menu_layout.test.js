@@ -1,4 +1,4 @@
-/* v1.49.28 : menu principal : les themes en tuiles bien visibles ; liste des joueurs : la selection passe avant « Nouveau joueur » */
+/* v1.50.1 : menu principal : les themes en tuiles bien visibles, le choix du heros (Paladin / Mage) conserve ; liste des joueurs : la selection passe avant « Nouveau joueur » */
 'use strict';
 const vm = require('vm');
 const { read } = require('./harness');
@@ -25,19 +25,21 @@ function box(html){var d=scr_mk('div');d.innerHTML=html;return d}
 function btn(label,fn,cls){var b=scr_mk('button');b.innerHTML=label;b.className='win '+(cls||'');b.fn=fn;return b}
 function set(){scr.children=[].slice.call(arguments);scr.children.forEach(function(c){c.parentNode=scr})}
 function hud(){} function play(){}
+var S={hero:'paladin'};
+function save(){}
 function pickBank(k){calls.push('bank:'+k)}
 function levelPick(t){calls.push('level:'+t)}
 function codeBox(){var d=box('<b>🔑 Code bonus</b>');var i=scr_mk('input');i.id='codeIn';d.appendChild(i);return d}
+function heroBox(){var d=box('<b>🧙 Ton héros</b>');var row=scr_mk('div');row.className='hrow';[['paladin','Paladin'],['mage','Mage']].forEach(function(h){row.appendChild(btn('<b>'+h[1]+'</b>',function(){S.hero=h[0];save();themePick()},'hsel'+(S.hero===h[0]?' sel':'')))});d.appendChild(row);return d}
 function themePick(){calls.push('themePick-original');set(box('<h2>Choisis ta quête</h2>'),
 btn("🎮 Jeux vidéo <span class='dim'>(312 questions)</span>",function(){pickBank('video')},'menu'),
 btn("🌍 Géographie <span class='dim'>(4e · 3e · Seconde)</span>",function(){levelPick('geo')},'menu'),
 btn("📜 Histoire <span class='dim'>(4e · 3e · Seconde)</span>",function(){levelPick('his')},'menu'),
 btn("🇬🇧 Anglais · 3e <span class='dim'>(120 questions)</span>",function(){pickBank('eng3')},'menu'),
-codeBox(),btn('◀ Menu principal',title,'menu'))}
+codeBox(),btn('◀ Menu principal',title,'menu'));scr.children.splice(1,0,heroBox());scr.children[1].parentNode=scr}
 function title(){calls.push('title-original');var tiles=scr_mk('div');tiles.className='tiles';['Arsenal','Musique','Galerie','Options','Accueil'].forEach(function(n){tiles.appendChild(btn('<b>x</b>'+n,function(){calls.push('util:'+n)},'tile'))});
 set(box('<h2>Quête du Savoir</h2>'),btn('⚔ Commencer la partie',themePick,'cta'),tiles)}
-function home(){set(box('Accueil'),btn('Commencer',title,'menu'))}
-function save(){}`.replace(/scr_mk/g, '__mk'), Object.assign(ctx, { __mk: t => mkNode(t) }));
+function home(){set(box('Accueil'),btn('Commencer',title,'menu'))}`.replace(/scr_mk/g, '__mk'), Object.assign(ctx, { __mk: t => mkNode(t) }));
   files.forEach(f => vm.runInContext(read(f), ctx));
   return { ctx, ls, ss, scr, calls, styles, fire: () => loads.forEach(f => f()) };
 };
@@ -67,6 +69,15 @@ test('menu principal : le code bonus reste accessible et il n\'y a pas de bouton
   assert.ok(e.scr.querySelector('#codeIn'), 'saisie du code bonus perdue (code STATS...)'); assert.ok(!/Menu principal/.test(txt(find(e.scr, n => hasCls(n, 'qz')))));
   assert.strictEqual(findAll(e.scr, n => n.id === 'codeIn').length, 1);
 });
+test('menu principal : le choix du heros (Paladin / Mage) reste accessible et fonctionne (regression 1.49.28)', () => {
+  const e = boot(['quizmenu.js']); e.fire(); e.ctx.title();
+  const hb = find(e.scr, n => String(n.innerHTML).includes('Ton héros')); assert.ok(hb, 'le choix du heros a disparu du menu principal');
+  assert.strictEqual(findAll(e.scr, n => String(n.innerHTML).includes('Ton héros')).length, 1);
+  const mage = findAll(hb, n => n.tagName === 'BUTTON').find(b => /Mage/.test(b.innerHTML)); assert.ok(mage); mage.click();
+  assert.strictEqual(vm.runInContext('S.hero', e.ctx), 'mage');
+  const hb2 = find(e.scr, n => String(n.innerHTML).includes('Ton héros')); assert.ok(hb2, 'le choix du heros reste affiche apres le clic');
+  assert.ok(findAll(hb2, n => n.tagName === 'BUTTON').find(b => /Mage/.test(b.innerHTML) && hasCls(b, 'sel')), 'le mage apparait selectionne'); assert.ok(find(e.scr, n => hasCls(n, 'qz')), 'les themes restent affiches');
+});
 test('menu principal : la page « Choisis ta quete » renvoie au menu principal (plus de doublon)', () => {
   const e = boot(['quizmenu.js']); e.fire(); e.calls.length = 0; e.ctx.themePick();
   assert.ok(find(e.scr, n => hasCls(n, 'qz')), 'les tuiles doivent s\'afficher'); assert.ok(e.calls.includes('title-original'));
@@ -83,7 +94,7 @@ test('menu principal : sans themes reconnus, le menu d\'origine est conserve', (
   assert.ok(e.scr.children.some(c => c.tagName === 'BUTTON' && /Commencer/.test(c.innerHTML)));
 });
 test('liste des joueurs : la selection du joueur passe avant « Nouveau joueur »', async () => {
-  const e0 = boot(['profiles.js']); await e0.ctx.QPROF.create('Zoé', ''); await e0.ctx.QPROF.create('Max', 'abc12');
+  const e0 = boot(['profiles.js']); await e0.ctx.QPROF.create('Zoé', ''); await e0.ctx.QPROF.create('Max', 'abc12345');
   const e = boot(['profiles.js'], Object.fromEntries(e0.ls.m)); e.fire();
   const rows = e.scr.children.filter(c => hasCls(c, 'qprow')); assert.strictEqual(rows.length, 2);
   rows.forEach(r => assert.ok(hasCls(r.children[0], 'cta'), 'le nom du joueur doit etre le bouton principal'));
