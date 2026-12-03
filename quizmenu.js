@@ -1,4 +1,4 @@
-/* v1.50.2 : menu principal : les themes en avant. Les themes de la page « Choisis ta quete » deviennent de grandes tuiles (icone + nom + nombre de questions) directement dans le menu principal ; Arsenal, Musique, Galerie, Options restent en petites tuiles. Les boutons d'origine sont reutilises tels quels (aucune liste de themes en dur). v1.50.1 : le choix du heros (Paladin / Mage) reste dans le menu principal, sous les themes. v1.50.2 : le code CIVIC (test civique cache) charge civic.js a la demande et lance le test. */
+/* v1.50.3 : menu principal : les themes en avant. Les themes de la page « Choisis ta quete » deviennent de grandes tuiles (icone + nom + nombre de questions) directement dans le menu principal ; Arsenal, Musique, Galerie, Options restent en petites tuiles. Les boutons d'origine sont reutilises tels quels (aucune liste de themes en dur). v1.50.1 : le choix du heros (Paladin / Mage) reste dans le menu principal. v1.50.2 : le code CIVIC (test civique cache) charge civic.js a la demande et lance le test. v1.50.3 : le choix du heros est au-dessus des themes ; pour le joueur « test », le seul theme affiche est le test civique (plus besoin du code). */
 (function(){
 var COL=['#4f8cff','#3fbf7f','#e0a030','#d0605a','#9a70e0','#40b8c8','#e07ab0','#8aa0b8'],tpOrig=null;
 function css(){if(document.getElementById('qzcss'))return;var s=document.createElement('style');s.id='qzcss';
@@ -15,12 +15,16 @@ function collect(){if(typeof tpOrig!=='function')return null;tpOrig();
 var kids=[].slice.call(scr.children||[]),btns=kids.filter(function(e){return e.tagName==='BUTTON'&&!isUtil(plain(e.innerHTML))}),ci=scr.querySelector('#codeIn'),
 hero=kids.filter(function(e){return e.tagName!=='BUTTON'&&String(e.innerHTML||'').indexOf('Ton héros')>=0})[0]||null;
 return{btns:btns,code:ci?ci.parentNode:null,hero:hero}}
+/* ---------- joueur « test » : seul le test civique est propose ---------- */
+function curName(){try{var p=window.QPROF&&window.QPROF.current&&window.QPROF.current();return String((p&&p.name)||'').trim().toLowerCase()}catch(e){return ''}}
+function civicTile(){return btn('🇫🇷 Test civique <span class="dim">(100 questions)</span>',loadCivic,'menu')}
 function decorate(Q){if(!Q||!Q.btns.length)return;
 var start=[].slice.call(scr.children||[]).filter(function(e){return e.tagName==='BUTTON'&&/Commencer|Nouvelle qu/i.test(plain(e.innerHTML))})[0];if(!start)return;
+var btns=curName()==='test'?[civicTile()]:Q.btns;
 var wrap=document.createElement('div'),h=document.createElement('div'),p=document.createElement('div'),g=document.createElement('div');
 wrap.className='qzw';h.className='qzh';h.textContent='📚 Choisis ton thème';p.className='qzp';p.textContent='Chaque bonne réponse te fait avancer dans la quête.';g.className='qz';
-Q.btns.forEach(function(b,i){g.appendChild(tile(b,i))});wrap.appendChild(h);wrap.appendChild(p);wrap.appendChild(g);scr.replaceChild(wrap,start);
-if(Q.hero){var nx=wrap.nextSibling;if(nx)scr.insertBefore(Q.hero,nx);else scr.appendChild(Q.hero)}
+btns.forEach(function(b,i){g.appendChild(tile(b,i))});wrap.appendChild(h);wrap.appendChild(p);wrap.appendChild(g);scr.replaceChild(wrap,start);
+if(Q.hero)scr.insertBefore(Q.hero,wrap);
 if(Q.code){var q=scr.querySelector('.qprof');if(q)scr.insertBefore(Q.code,q);else scr.appendChild(Q.code)}}
 /* ---------- code CIVIC : test civique cache, charge a la demande ---------- */
 function startCivic(){setTimeout(function(){pickBank('civic')},300)}

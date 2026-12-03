@@ -1,4 +1,4 @@
-/* v1.50.1 : menu principal : les themes en tuiles bien visibles, le choix du heros (Paladin / Mage) conserve ; liste des joueurs : la selection passe avant « Nouveau joueur » */
+/* v1.50.3 : menu principal : les themes en tuiles bien visibles, le choix du heros au-dessus des themes, joueur « test » = test civique seul ; liste des joueurs : la selection passe avant « Nouveau joueur » */
 'use strict';
 const vm = require('vm');
 const { read } = require('./harness');
@@ -11,13 +11,13 @@ const hasCls = (n, k) => String(n.className || '').split(' ').includes(k);
 const boot = (files, store, sess) => {
   class Storage { constructor() { this.m = new Map(); } getItem(k) { return this.m.has(k) ? this.m.get(k) : null; } setItem(k, v) { this.m.set(k, String(v)); } removeItem(k) { this.m.delete(k); } }
   const ls = new Storage(), ss = new Storage(); Object.entries(store || {}).forEach(([k, v]) => ls.setItem(k, v)); Object.entries(sess || {}).forEach(([k, v]) => ss.setItem(k, v));
-  const loads = [], calls = [], styles = [];
+  const loads = [], calls = [], styles = [], heads = [];
   const scr = mkNode('div', {
     replaceChild(n, old) { const i = this.children.indexOf(old); this.children[i] = n; n.parentNode = this; },
     insertBefore(n, ref) { const i = this.children.indexOf(ref); this.children.splice(i < 0 ? this.children.length : i, 0, n); n.parentNode = this; },
     querySelector(sel) { const t = sel[0] === '#' ? (c => c.id === sel.slice(1)) : (c => hasCls(c, sel.slice(1))); return find(this, t); } });
   const win = { Storage, localStorage: ls, sessionStorage: ss, location: { reload: noop }, confirm: () => true, addEventListener: (n, f) => { if (n === 'load') loads.push(f); } };
-  const ctx = Object.assign(win, { window: win, scr, calls, document: { createElement: t => mkNode(t), getElementById: () => null, head: { appendChild: c => styles.push(c.textContent) } }, Promise, Date, Math, JSON, setTimeout, console });
+  const ctx = Object.assign(win, { window: win, self: { APP_VERSION: '9.9.9' }, scr, calls, document: { createElement: t => mkNode(t), getElementById: () => null, head: { appendChild: c => { styles.push(c.textContent); heads.push(c); } } }, Promise, Date, Math, JSON, setTimeout, console });
   vm.createContext(ctx);
   vm.runInContext(`
 function esc(s){return String(s)}
@@ -41,9 +41,10 @@ function title(){calls.push('title-original');var tiles=scr_mk('div');tiles.clas
 set(box('<h2>Quête du Savoir</h2>'),btn('⚔ Commencer la partie',themePick,'cta'),tiles)}
 function home(){set(box('Accueil'),btn('Commencer',title,'menu'))}`.replace(/scr_mk/g, '__mk'), Object.assign(ctx, { __mk: t => mkNode(t) }));
   files.forEach(f => vm.runInContext(read(f), ctx));
-  return { ctx, ls, ss, scr, calls, styles, fire: () => loads.forEach(f => f()) };
+  return { ctx, ls, ss, scr, calls, styles, heads, fire: () => loads.forEach(f => f()) };
 };
 const txt = (n) => String(n.innerHTML || '') + n.children.map(txt).join(' ');
+const wait = (ms) => new Promise(r => setTimeout(r, ms));
 
 test('menu principal : les themes sont de grandes tuiles avec icone, nom et nombre de questions', () => {
   const e = boot(['quizmenu.js']); e.fire(); e.ctx.title();
@@ -69,14 +70,31 @@ test('menu principal : le code bonus reste accessible et il n\'y a pas de bouton
   assert.ok(e.scr.querySelector('#codeIn'), 'saisie du code bonus perdue (code STATS...)'); assert.ok(!/Menu principal/.test(txt(find(e.scr, n => hasCls(n, 'qz')))));
   assert.strictEqual(findAll(e.scr, n => n.id === 'codeIn').length, 1);
 });
-test('menu principal : le choix du heros (Paladin / Mage) reste accessible et fonctionne (regression 1.49.28)', () => {
-  const e = boot(['quizmenu.js']); e.fire(); e.ctx.title();
-  const hb = find(e.scr, n => String(n.innerHTML).includes('Ton héros')); assert.ok(hb, 'le choix du heros a disparu du menu principal');
-  assert.strictEqual(findAll(e.scr, n => String(n.innerHTML).includes('Ton héros')).length, 1);
-  const mage = findAll(hb, n => n.tagName === 'BUTTON').find(b => /Mage/.test(b.innerHTML)); assert.ok(mage); mage.click();
+test('menu principal : le choix du heros (Paladin / Mage) est AU-DESSUS des themes et fonctionne', () => {
+  const e = boot(['quizmenu.js']); e.fire(); e.ctx.title(); const k = e.scr.children;
+  const ih = k.findIndex(c => String(c.innerHTML).includes('Ton héros')), iq = k.findIndex(c => hasCls(c, 'qzw')); assert.ok(ih >= 0, 'le choix du heros a disparu'); assert.ok(ih < iq, 'le heros doit etre au-dessus des themes');
+  const hb = k[ih], mage = findAll(hb, n => n.tagName === 'BUTTON').find(b => /Mage/.test(b.innerHTML)); assert.ok(mage); mage.click();
   assert.strictEqual(vm.runInContext('S.hero', e.ctx), 'mage');
-  const hb2 = find(e.scr, n => String(n.innerHTML).includes('Ton héros')); assert.ok(hb2, 'le choix du heros reste affiche apres le clic');
-  assert.ok(findAll(hb2, n => n.tagName === 'BUTTON').find(b => /Mage/.test(b.innerHTML) && hasCls(b, 'sel')), 'le mage apparait selectionne'); assert.ok(find(e.scr, n => hasCls(n, 'qz')), 'les themes restent affiches');
+  const k2 = e.scr.children, ih2 = k2.findIndex(c => String(c.innerHTML).includes('Ton héros')), iq2 = k2.findIndex(c => hasCls(c, 'qzw')); assert.ok(ih2 >= 0 && ih2 < iq2, 'toujours au-dessus apres le clic');
+  assert.ok(findAll(k2[ih2], n => n.tagName === 'BUTTON').find(b => /Mage/.test(b.innerHTML) && hasCls(b, 'sel')), 'le mage apparait selectionne');
+  assert.strictEqual(findAll(e.scr, n => String(n.innerHTML).includes('Ton héros')).length, 1);
+});
+test('menu principal : joueur « test » (casse ignoree) : seul le test civique est propose, sans code', async () => {
+  for (const name of ['test', 'Test', ' TEST ']) {
+    const e = boot(['quizmenu.js']); e.ctx.QPROF = { current: () => ({ name }) }; e.fire(); e.ctx.title();
+    const grid = find(e.scr, n => hasCls(n, 'qz')); assert.strictEqual(grid.children.length, 1, 'un seul theme');
+    const b = grid.children[0]; assert.deepStrictEqual([b.children[0].textContent, b.children[1].textContent, b.children[2].textContent], ['🇫🇷', 'Test civique', '100 questions']);
+    assert.ok(!findAll(e.scr, n => /Jeux vidéo|Géographie|Histoire|Anglais/.test(String(n.innerHTML) + String(n.textContent))).length, 'aucun autre theme');
+    assert.ok(findAll(e.scr, n => String(n.innerHTML).includes('Ton héros')).length === 1, 'le choix du heros reste disponible');
+    b.click(); const sc = e.heads.find(h => h.src); assert.ok(sc && /^civic\.js\?v=/.test(sc.src), 'civic.js charge a la demande'); sc.onload(); await wait(350);
+    assert.deepStrictEqual(Array.from(e.calls).filter(c => /^bank:/.test(c)), ['bank:civic']);
+  }
+});
+test('menu principal : les autres joueurs gardent tous les themes (pas de test civique en vue)', () => {
+  for (const q of [undefined, { current: () => ({ name: 'Tom' }) }, { current: () => null }]) {
+    const e = boot(['quizmenu.js']); if (q) e.ctx.QPROF = q; e.fire(); e.ctx.title();
+    const grid = find(e.scr, n => hasCls(n, 'qz')); assert.strictEqual(grid.children.length, 4); assert.ok(!/civique/i.test(txt(grid)));
+  }
 });
 test('menu principal : la page « Choisis ta quete » renvoie au menu principal (plus de doublon)', () => {
   const e = boot(['quizmenu.js']); e.fire(); e.calls.length = 0; e.ctx.themePick();
