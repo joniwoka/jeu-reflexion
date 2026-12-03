@@ -1,4 +1,4 @@
-/* v1.50.1 : menu principal : les themes en avant. Les themes de la page « Choisis ta quete » deviennent de grandes tuiles (icone + nom + nombre de questions) directement dans le menu principal ; Arsenal, Musique, Galerie, Options restent en petites tuiles. Les boutons d'origine sont reutilises tels quels (aucune liste de themes en dur). v1.50.1 : le choix du heros (Paladin / Mage) reste dans le menu principal, sous les themes (il avait disparu en 1.49.28). */
+/* v1.50.2 : menu principal : les themes en avant. Les themes de la page « Choisis ta quete » deviennent de grandes tuiles (icone + nom + nombre de questions) directement dans le menu principal ; Arsenal, Musique, Galerie, Options restent en petites tuiles. Les boutons d'origine sont reutilises tels quels (aucune liste de themes en dur). v1.50.1 : le choix du heros (Paladin / Mage) reste dans le menu principal, sous les themes. v1.50.2 : le code CIVIC (test civique cache) charge civic.js a la demande et lance le test. */
 (function(){
 var COL=['#4f8cff','#3fbf7f','#e0a030','#d0605a','#9a70e0','#40b8c8','#e07ab0','#8aa0b8'],tpOrig=null;
 function css(){if(document.getElementById('qzcss'))return;var s=document.createElement('style');s.id='qzcss';
@@ -22,7 +22,13 @@ wrap.className='qzw';h.className='qzh';h.textContent='📚 Choisis ton thème';p
 Q.btns.forEach(function(b,i){g.appendChild(tile(b,i))});wrap.appendChild(h);wrap.appendChild(p);wrap.appendChild(g);scr.replaceChild(wrap,start);
 if(Q.hero){var nx=wrap.nextSibling;if(nx)scr.insertBefore(Q.hero,nx);else scr.appendChild(Q.hero)}
 if(Q.code){var q=scr.querySelector('.qprof');if(q)scr.insertBefore(Q.code,q);else scr.appendChild(Q.code)}}
-window.addEventListener('load',function(){try{css();
+/* ---------- code CIVIC : test civique cache, charge a la demande ---------- */
+function startCivic(){setTimeout(function(){pickBank('civic')},300)}
+function loadCivic(){if(typeof QB!=='undefined'&&QB.civic&&QB.civic.length>=4){startCivic();return}
+var s=document.createElement('script');s.src='civic.js?v='+(self.APP_VERSION||'0');s.onload=startCivic;s.onerror=function(){try{alert('Test civique indisponible : connecte-toi une première fois à Internet.')}catch(e){}};document.head.appendChild(s)}
+function hookCivic(){if(typeof redeemCode!=='function')return;var orc=redeemCode;
+redeemCode=function(raw){var c=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');if(c==='CIVIC'){loadCivic();return{ok:true,m:'🇫🇷 Test civique : 100 questions du livret du citoyen. Chargement…'}}return orc.apply(this,arguments)}}
+window.addEventListener('load',function(){try{hookCivic()}catch(e){}try{css();
 if(typeof themePick==='function'&&typeof title==='function'){tpOrig=themePick;var ot=title;
 title=function(){var Q=null;try{Q=collect()}catch(e){}var r=ot.apply(this,arguments);try{decorate(Q)}catch(e){}return r};
 themePick=function(){return title()}}}catch(e){}});
