@@ -1,4 +1,4 @@
-/* v1.50.6 : menu principal : les themes en avant. Les themes de la page « Choisis ta quete » deviennent de grandes tuiles (icone + nom + nombre de questions) directement dans le menu principal ; Arsenal, Musique, Galerie, Options restent en petites tuiles. Les boutons d'origine sont reutilises tels quels (aucune liste de themes en dur). v1.50.1 : le choix du heros (Paladin / Mage) reste dans le menu principal. v1.50.2 : le code CIVIC (test civique cache) charge civic.js a la demande et lance le test. v1.50.3 : le choix du heros est au-dessus des themes ; pour le joueur « test », le seul theme affiche est le test civique (plus besoin du code). v1.50.4 : le test civique compte 200 questions (civic.js puis civic2.js, charges l'un apres l'autre) et se joue en series de 40 questions. v1.50.6 : joueur « test » : plus de saisie de code (zone masquee et codes refuses) et 8 coeurs en debut de partie. */
+/* v1.50.7 : menu principal : les themes en avant. Les themes de la page « Choisis ta quete » deviennent de grandes tuiles (icone + nom + nombre de questions) directement dans le menu principal ; Arsenal, Musique, Galerie, Options restent en petites tuiles. Les boutons d'origine sont reutilises tels quels (aucune liste de themes en dur). v1.50.1 : le choix du heros (Paladin / Mage) reste dans le menu principal. v1.50.2 : le code CIVIC (test civique cache) charge civic.js a la demande et lance le test. v1.50.3 : le choix du heros est au-dessus des themes ; pour le joueur « test », le seul theme affiche est le test civique (plus besoin du code). v1.50.4 : le test civique compte 200 questions (civic.js puis civic2.js, charges l'un apres l'autre) et se joue en series de 40 questions. v1.50.6 : joueur « test » : plus de saisie de code (zone masquee et codes refuses) et 8 coeurs en debut de partie. v1.50.7 : les 8 coeurs sont aussi appliques a la 1re question de chaque partie (meme methode que le code INFINITY), car le seul reglage en debut de partie ne suffisait pas. */
 (function(){
 var COL=['#4f8cff','#3fbf7f','#e0a030','#d0605a','#9a70e0','#40b8c8','#e07ab0','#8aa0b8'],tpOrig=null;
 function css(){if(document.getElementById('qzcss'))return;var s=document.createElement('style');s.id='qzcss';
@@ -36,8 +36,11 @@ var i=0;(function nxt(){if(i>=CIVIC_FILES.length){startCivic();return}
 var s=document.createElement('script');s.src=CIVIC_FILES[i++]+'?v='+(self.APP_VERSION||'0');s.onload=nxt;s.onerror=function(){try{alert('Test civique indisponible : connecte-toi une première fois à Internet.')}catch(e){}};document.head.appendChild(s)})()}
 function hookCivic(){if(typeof redeemCode!=='function')return;var orc=redeemCode;
 redeemCode=function(raw){if(isTest())return{ok:false,m:'Les codes sont désactivés pour ce joueur.'};var c=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');if(c==='CIVIC'){loadCivic();return{ok:true,m:'🇫🇷 Test civique : 200 questions du livret du citoyen, séries de 40. Chargement…'}}return orc.apply(this,arguments)}}
-function hookStart(){if(typeof startQuiz!=='function')return;var osq=startQuiz;
-startQuiz=function(){var r=osq.apply(this,arguments);try{if(isTest()&&typeof run!=='undefined'&&run){run.hp=8;run.maxhp=8}}catch(e){}return r}}
+function give8(){if(isTest()&&typeof run!=='undefined'&&run&&!run.hp8){run.hp8=1;run.hp=Math.max(run.hp||0,8);run.maxhp=Math.max(run.maxhp||0,8)}}
+function hookStart(){if(typeof startQuiz==='function'){var osq=startQuiz;
+startQuiz=function(){var r=osq.apply(this,arguments);try{give8()}catch(e){}return r}}
+if(typeof ask==='function'){var oas=ask;
+ask=function(){try{give8()}catch(e){}return oas.apply(this,arguments)}}}
 window.addEventListener('load',function(){try{hookCivic()}catch(e){}try{hookStart()}catch(e){}try{css();
 if(typeof themePick==='function'&&typeof title==='function'){tpOrig=themePick;var ot=title;
 title=function(){var Q=null;try{Q=collect()}catch(e){}var r=ot.apply(this,arguments);try{decorate(Q)}catch(e){}return r};
