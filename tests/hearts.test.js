@@ -1,4 +1,4 @@
-/* v1.50.8 : joueur « test » : 8 coeurs pleins, poses au debut de partie, a la 1re question ET a la 1re image (apres tous les autres reglages de depart) */
+/* v1.50.9 : joueur « test » : 8 coeurs pleins, imposes a chaque image tant qu'aucune reponse n'a ete donnee (+ debut de partie et 1re question) */
 'use strict';
 const vm = require('vm');
 const { read } = require('./harness');
@@ -14,16 +14,20 @@ test('joueur « test » : 8 coeurs des le debut de partie (vie et maximum)', () 
   const e = boot('test'); e.go('startQuiz()'); assert.strictEqual(e.go('run.hp'), 8); assert.strictEqual(e.go('run.maxhp'), 8);
 });
 test('joueur « test » : meme si la vie est remise a 4 apres le debut de partie, la 1re question rend les 8 coeurs, une seule fois', () => {
-  const e = boot('Test'); e.go('var _s=startQuiz;startQuiz=function(){_s();run.hp=4;delete run.maxhp;delete run.hp8;run.h8f=1}');
+  const e = boot('Test'); e.go('var _s=startQuiz;startQuiz=function(){_s();run.hp=4;delete run.maxhp;delete run.hp8}');
   e.go('startQuiz()'); assert.strictEqual(e.go('run.hp'), 4); e.go('ask()'); assert.strictEqual(e.go('run.hp'), 8); assert.strictEqual(e.go('run.maxhp'), 8);
-  e.go('run.hp=3;ask();ask()'); assert.strictEqual(e.go('run.hp'), 3, 'les degats ne sont pas annules');
+  e.go('run.hp=3;run.asked=1;ask();ask()'); assert.strictEqual(e.go('run.hp'), 3, 'les degats ne sont pas annules');
 });
-test('joueur « test » : si un reglage plus tardif remet la vie a 4 (8 coeurs affiches, 4 pleins), la 1re image de la partie les remplit tous', () => {
+test('joueur « test » : la vie est remise a 4 par un autre script (8 coeurs affiches, 4 pleins) => chaque image avant la 1re reponse la remet a 8', () => {
   const e = boot('test'); e.go('var _s=startQuiz;startQuiz=function(){_s();run.hp=4}');
   e.go('startQuiz()'); assert.strictEqual(e.go('run.hp'), 4); assert.strictEqual(e.go('run.maxhp'), 8, 'le piege : 8 coeurs mais 4 pleins');
   e.go('scene()'); assert.strictEqual(e.go('run.hp'), 8); assert.strictEqual(e.go('run.maxhp'), 8);
-  e.go('run.hp=5;scene();scene()'); assert.strictEqual(e.go('run.hp'), 5, 'une seule fois par partie : les degats restent');
-  e.go('startQuiz()'); e.go('scene()'); assert.strictEqual(e.go('run.hp'), 8, 'chaque nouvelle partie recommence a 8');
+  e.go('run.hp=4;scene()'); assert.strictEqual(e.go('run.hp'), 8, 'meme si l\'ecrasement a lieu plus tard, avant la 1re reponse');
+  e.go('run=Object.assign({},run,{hp:4});scene()'); assert.strictEqual(e.go('run.hp'), 8, 'meme si la partie est recopiee');
+});
+test('joueur « test » : apres la 1re reponse, les degats restent (plus aucun remplissage) ; chaque nouvelle partie recommence a 8', () => {
+  const e = boot('test'); e.go('startQuiz()'); e.go('scene()'); e.go('run.asked=1;run.hp=7;scene();scene()'); assert.strictEqual(e.go('run.hp'), 7);
+  e.go('startQuiz()'); e.go('scene()'); assert.strictEqual(e.go('run.hp'), 8);
 });
 test('joueur « test » : pas de remplissage sur une partie terminee ni hors partie', () => {
   const e = boot('test'); e.go('run={hp:2,over:true};scene()'); assert.strictEqual(e.go('run.hp'), 2); e.go('run=null;scene()'); assert.strictEqual(e.go('run'), null);
