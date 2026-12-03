@@ -1,4 +1,4 @@
-/* v1.50.4 : menu principal : les themes en avant. Les themes de la page « Choisis ta quete » deviennent de grandes tuiles (icone + nom + nombre de questions) directement dans le menu principal ; Arsenal, Musique, Galerie, Options restent en petites tuiles. Les boutons d'origine sont reutilises tels quels (aucune liste de themes en dur). v1.50.1 : le choix du heros (Paladin / Mage) reste dans le menu principal. v1.50.2 : le code CIVIC (test civique cache) charge civic.js a la demande et lance le test. v1.50.3 : le choix du heros est au-dessus des themes ; pour le joueur « test », le seul theme affiche est le test civique (plus besoin du code). v1.50.4 : le test civique compte 200 questions (civic.js puis civic2.js, charges l'un apres l'autre) et se joue en series de 40 questions. */
+/* v1.50.6 : menu principal : les themes en avant. Les themes de la page « Choisis ta quete » deviennent de grandes tuiles (icone + nom + nombre de questions) directement dans le menu principal ; Arsenal, Musique, Galerie, Options restent en petites tuiles. Les boutons d'origine sont reutilises tels quels (aucune liste de themes en dur). v1.50.1 : le choix du heros (Paladin / Mage) reste dans le menu principal. v1.50.2 : le code CIVIC (test civique cache) charge civic.js a la demande et lance le test. v1.50.3 : le choix du heros est au-dessus des themes ; pour le joueur « test », le seul theme affiche est le test civique (plus besoin du code). v1.50.4 : le test civique compte 200 questions (civic.js puis civic2.js, charges l'un apres l'autre) et se joue en series de 40 questions. v1.50.6 : joueur « test » : plus de saisie de code (zone masquee et codes refuses) et 8 coeurs en debut de partie. */
 (function(){
 var COL=['#4f8cff','#3fbf7f','#e0a030','#d0605a','#9a70e0','#40b8c8','#e07ab0','#8aa0b8'],tpOrig=null;
 function css(){if(document.getElementById('qzcss'))return;var s=document.createElement('style');s.id='qzcss';
@@ -15,17 +15,18 @@ function collect(){if(typeof tpOrig!=='function')return null;tpOrig();
 var kids=[].slice.call(scr.children||[]),btns=kids.filter(function(e){return e.tagName==='BUTTON'&&!isUtil(plain(e.innerHTML))}),ci=scr.querySelector('#codeIn'),
 hero=kids.filter(function(e){return e.tagName!=='BUTTON'&&String(e.innerHTML||'').indexOf('Ton héros')>=0})[0]||null;
 return{btns:btns,code:ci?ci.parentNode:null,hero:hero}}
-/* ---------- joueur « test » : seul le test civique est propose ---------- */
+/* ---------- joueur « test » : seul le test civique est propose, pas de code, 8 coeurs ---------- */
 function curName(){try{var p=window.QPROF&&window.QPROF.current&&window.QPROF.current();return String((p&&p.name)||'').trim().toLowerCase()}catch(e){return ''}}
+function isTest(){return curName()==='test'}
 function civicTile(){return btn('🇫🇷 Test civique <span class="dim">(200 questions · séries de 40)</span>',loadCivic,'menu')}
 function decorate(Q){if(!Q||!Q.btns.length)return;
 var start=[].slice.call(scr.children||[]).filter(function(e){return e.tagName==='BUTTON'&&/Commencer|Nouvelle qu/i.test(plain(e.innerHTML))})[0];if(!start)return;
-var btns=curName()==='test'?[civicTile()]:Q.btns;
+var btns=isTest()?[civicTile()]:Q.btns;
 var wrap=document.createElement('div'),h=document.createElement('div'),p=document.createElement('div'),g=document.createElement('div');
 wrap.className='qzw';h.className='qzh';h.textContent='📚 Choisis ton thème';p.className='qzp';p.textContent='Chaque bonne réponse te fait avancer dans la quête.';g.className='qz';
 btns.forEach(function(b,i){g.appendChild(tile(b,i))});wrap.appendChild(h);wrap.appendChild(p);wrap.appendChild(g);scr.replaceChild(wrap,start);
 if(Q.hero)scr.insertBefore(Q.hero,wrap);
-if(Q.code){var q=scr.querySelector('.qprof');if(q)scr.insertBefore(Q.code,q);else scr.appendChild(Q.code)}}
+if(Q.code&&!isTest()){var q=scr.querySelector('.qprof');if(q)scr.insertBefore(Q.code,q);else scr.appendChild(Q.code)}}
 /* ---------- test civique cache (code CIVIC ou joueur « test ») : civic.js puis civic2.js, charges a la demande ---------- */
 var CIVIC_FILES=['civic.js','civic2.js'];
 function civicReady(){return typeof QB!=='undefined'&&QB.civic&&QB.civic.length>=200}
@@ -34,8 +35,10 @@ function loadCivic(){if(civicReady()){startCivic();return}
 var i=0;(function nxt(){if(i>=CIVIC_FILES.length){startCivic();return}
 var s=document.createElement('script');s.src=CIVIC_FILES[i++]+'?v='+(self.APP_VERSION||'0');s.onload=nxt;s.onerror=function(){try{alert('Test civique indisponible : connecte-toi une première fois à Internet.')}catch(e){}};document.head.appendChild(s)})()}
 function hookCivic(){if(typeof redeemCode!=='function')return;var orc=redeemCode;
-redeemCode=function(raw){var c=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');if(c==='CIVIC'){loadCivic();return{ok:true,m:'🇫🇷 Test civique : 200 questions du livret du citoyen, séries de 40. Chargement…'}}return orc.apply(this,arguments)}}
-window.addEventListener('load',function(){try{hookCivic()}catch(e){}try{css();
+redeemCode=function(raw){if(isTest())return{ok:false,m:'Les codes sont désactivés pour ce joueur.'};var c=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');if(c==='CIVIC'){loadCivic();return{ok:true,m:'🇫🇷 Test civique : 200 questions du livret du citoyen, séries de 40. Chargement…'}}return orc.apply(this,arguments)}}
+function hookStart(){if(typeof startQuiz!=='function')return;var osq=startQuiz;
+startQuiz=function(){var r=osq.apply(this,arguments);try{if(isTest()&&typeof run!=='undefined'&&run){run.hp=8;run.maxhp=8}}catch(e){}return r}}
+window.addEventListener('load',function(){try{hookCivic()}catch(e){}try{hookStart()}catch(e){}try{css();
 if(typeof themePick==='function'&&typeof title==='function'){tpOrig=themePick;var ot=title;
 title=function(){var Q=null;try{Q=collect()}catch(e){}var r=ot.apply(this,arguments);try{decorate(Q)}catch(e){}return r};
 themePick=function(){return title()}}}catch(e){}});

@@ -1,4 +1,4 @@
-/* v1.50.3 : menu principal : les themes en tuiles bien visibles, le choix du heros au-dessus des themes, joueur « test » = test civique seul ; liste des joueurs : la selection passe avant « Nouveau joueur » */
+/* v1.50.6 : menu principal : les themes en tuiles bien visibles, le choix du heros au-dessus des themes, joueur « test » = test civique seul (200 questions, series de 40), sans saisie de code, avec 8 coeurs ; liste des joueurs : la selection passe avant « Nouveau joueur » */
 'use strict';
 const vm = require('vm');
 const { read } = require('./harness');
@@ -26,6 +26,9 @@ function btn(label,fn,cls){var b=scr_mk('button');b.innerHTML=label;b.className=
 function set(){scr.children=[].slice.call(arguments);scr.children.forEach(function(c){c.parentNode=scr})}
 function hud(){} function play(){}
 var S={hero:'paladin'};
+var run=null;
+function startQuiz(){run={hp:4,over:false}}
+function redeemCode(raw){return{ok:true,m:'origine:'+raw}}
 function save(){}
 function pickBank(k){calls.push('bank:'+k)}
 function levelPick(t){calls.push('level:'+t)}
@@ -83,11 +86,26 @@ test('menu principal : joueur « test » (casse ignoree) : seul le test civique 
   for (const name of ['test', 'Test', ' TEST ']) {
     const e = boot(['quizmenu.js']); e.ctx.QPROF = { current: () => ({ name }) }; e.fire(); e.ctx.title();
     const grid = find(e.scr, n => hasCls(n, 'qz')); assert.strictEqual(grid.children.length, 1, 'un seul theme');
-    const b = grid.children[0]; assert.deepStrictEqual([b.children[0].textContent, b.children[1].textContent, b.children[2].textContent], ['🇫🇷', 'Test civique', '100 questions']);
+    const b = grid.children[0]; assert.deepStrictEqual([b.children[0].textContent, b.children[1].textContent, b.children[2].textContent], ['🇫🇷', 'Test civique', '200 questions · séries de 40']);
     assert.ok(!findAll(e.scr, n => /Jeux vidéo|Géographie|Histoire|Anglais/.test(String(n.innerHTML) + String(n.textContent))).length, 'aucun autre theme');
     assert.ok(findAll(e.scr, n => String(n.innerHTML).includes('Ton héros')).length === 1, 'le choix du heros reste disponible');
-    b.click(); const sc = e.heads.find(h => h.src); assert.ok(sc && /^civic\.js\?v=/.test(sc.src), 'civic.js charge a la demande'); sc.onload(); await wait(350);
+    b.click(); const sc = () => e.heads.filter(h => h.src); assert.ok(sc().length === 1 && /^civic\.js\?v=/.test(sc()[0].src), 'civic.js charge d\'abord');
+    sc()[0].onload(); assert.ok(sc().length === 2 && /^civic2\.js\?v=/.test(sc()[1].src), 'puis civic2.js'); sc()[1].onload(); await wait(350);
     assert.deepStrictEqual(Array.from(e.calls).filter(c => /^bank:/.test(c)), ['bank:civic']);
+  }
+});
+test('joueur « test » : plus de zone de saisie de code, et tout code est refuse ; les autres joueurs gardent le code bonus', () => {
+  const e = boot(['quizmenu.js']); e.ctx.QPROF = { current: () => ({ name: 'test' }) }; e.fire(); e.ctx.title();
+  assert.strictEqual(findAll(e.scr, n => n.id === 'codeIn').length, 0, 'la zone de code doit etre absente'); assert.ok(!/Code bonus/.test(txt(e.scr)));
+  for (const c of ['STATS', 'civic', 'INFINITY', 'xyz']) { const r = e.ctx.redeemCode(c); assert.strictEqual(r.ok, false, c); assert.ok(/désactivés/.test(r.m)); }
+  const t = boot(['quizmenu.js']); t.ctx.QPROF = { current: () => ({ name: 'Tom' }) }; t.fire(); t.ctx.title();
+  assert.strictEqual(findAll(t.scr, n => n.id === 'codeIn').length, 1); assert.strictEqual(t.ctx.redeemCode('xyz').m, 'origine:xyz');
+});
+test('joueur « test » : 8 coeurs au debut de partie (vie et maximum) ; les autres joueurs gardent 4 coeurs', () => {
+  const e = boot(['quizmenu.js']); e.ctx.QPROF = { current: () => ({ name: 'Test' }) }; e.fire(); e.ctx.startQuiz();
+  assert.strictEqual(vm.runInContext('run.hp', e.ctx), 8); assert.strictEqual(vm.runInContext('run.maxhp', e.ctx), 8);
+  for (const q of [undefined, { current: () => ({ name: 'Tom' }) }, { current: () => null }]) {
+    const t = boot(['quizmenu.js']); if (q) t.ctx.QPROF = q; t.fire(); t.ctx.startQuiz(); assert.strictEqual(vm.runInContext('run.hp', t.ctx), 4); assert.strictEqual(vm.runInContext('run.maxhp', t.ctx), undefined);
   }
 });
 test('menu principal : les autres joueurs gardent tous les themes (pas de test civique en vue)', () => {
