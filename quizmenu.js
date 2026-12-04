@@ -1,8 +1,9 @@
-/* v1.50.12 : menu principal : les themes en avant. Les themes de la page « Choisis ta quete » deviennent de grandes tuiles (icone + nom + nombre de questions) directement dans le menu principal ; Arsenal, Musique, Galerie, Options restent en petites tuiles. Les boutons d'origine sont reutilises tels quels (aucune liste de themes en dur). v1.50.1 : le choix du heros (Paladin / Mage) reste dans le menu principal. v1.50.2 : le code CIVIC (test civique cache) charge civic.js a la demande et lance le test. v1.50.3 : le choix du heros est au-dessus des themes ; pour le joueur « test », le seul theme affiche est le test civique (plus besoin du code). v1.50.4 : le test civique compte 200 questions (civic.js puis civic2.js, charges l'un apres l'autre) et se joue en series de 40 questions. v1.50.6 : joueur « test » : plus de saisie de code (zone masquee et codes refuses) et 8 coeurs en debut de partie. v1.50.7 : 8 coeurs aussi a la 1re question (methode INFINITY). v1.50.8 : 8 coeurs pleins a la 1re image. v1.50.9 : les 8 coeurs pleins sont imposes a CHAQUE image tant que le joueur n'a pas encore repondu a une question. v1.50.10 : pas de boss (dragon) dans l'epreuve civique, pour tous les joueurs : le declencheur du boss (run.bossAt) est neutralise a chaque image tant que le theme est « civic ». v1.50.11 : epreuve civique : pas de mage noir non plus (dark.js n'en fait pas apparaitre apres un mage noir : on declare toujours que le dernier etait un mage noir) ; potion de guerison (+1 coeur, bue aussitot) avec 1 chance sur 10 quand un monstre est battu et que le heros n'a pas tous ses coeurs. Un monstre tue par un sort ou une fuite ne compte pas dans les questions posees : run.asked ne monte qu'au clic sur une reponse (ux.js). v1.50.12 : nouvelle tuile « Francais (CM1 · CM2) » pour tous les joueurs sauf « test » : q_fr.js (100 questions) est charge a la demande, puis le theme « fr » demarre avec les regles normales (15 bonnes reponses). */
+/* v1.50.13 : menu principal (tuiles des themes, choix du heros, joueur « test » = test civique seul sans code et avec 8 coeurs, epreuve civique sans boss ni mage noir avec potions, theme Francais a la demande). v1.50.13 : encadres du choix du joueur en pixel art (cadre carre a coins crantes, ombre dure, aucun arrondi) et tete avatar pixel art propre a chaque joueur, calculee a partir du pseudo (le meme pseudo a toujours la meme tete). */
 (function(){
 var COL=['#4f8cff','#3fbf7f','#e0a030','#d0605a','#9a70e0','#40b8c8','#e07ab0','#8aa0b8'],tpOrig=null;
 function css(){if(document.getElementById('qzcss'))return;var s=document.createElement('style');s.id='qzcss';
 s.textContent='.qzh{margin:14px 2px 0;font-size:17px;font-weight:700;color:#ffd24a}.qzp{margin:2px 2px 0;font-size:13px;color:#9aa6c4}.qz{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.qz>button.win{margin:0;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:10px 8px;border-top:4px solid var(--qc,#4f8cff);background:linear-gradient(180deg,#232a42,#1b2030)}.qz>button.win:active{background:#2b3552}.qz>button.win:last-child:nth-child(odd){grid-column:1/-1;min-height:84px;flex-direction:row;gap:14px}.qzi{font-size:38px;line-height:1}.qzn{font-size:16px;font-weight:700;color:#fff}.qzs{font-size:12px;color:#9aa6c4}';
+s.textContent+='.qprow{gap:14px;margin-top:14px}.qprow>button.win:first-child{display:flex;align-items:center;gap:12px;margin:0;padding:8px 12px;min-height:64px;border:0;border-radius:0;background:#27408f;color:#fff;font-weight:700;letter-spacing:.4px;text-shadow:2px 2px 0 #0c0c24;box-shadow:0 -3px 0 #e8e8f4,0 3px 0 #e8e8f4,-3px 0 0 #e8e8f4,3px 0 0 #e8e8f4,0 7px 0 0 #0c0c24,inset 0 -4px 0 rgba(0,0,0,.3),inset 0 4px 0 rgba(255,255,255,.14)}.qprow>button.win:first-child:active{transform:translateY(3px);box-shadow:0 -3px 0 #e8e8f4,0 3px 0 #e8e8f4,-3px 0 0 #e8e8f4,3px 0 0 #e8e8f4,0 4px 0 0 #0c0c24,inset 0 -4px 0 rgba(0,0,0,.3)}.qprow>button.win:last-child{margin:0;min-height:64px;border:0;border-radius:0;background:#10142a;color:#e8e8f4;box-shadow:0 -3px 0 #8a96c8,0 3px 0 #8a96c8,-3px 0 0 #8a96c8,3px 0 0 #8a96c8,0 7px 0 0 #0c0c24}button.win.qpnew{margin:16px 4px 0;width:calc(100% - 8px);border:0;border-radius:0;background:#10142a;color:#c8d0f0;box-shadow:0 -3px 0 #5a6490,0 3px 0 #5a6490,-3px 0 0 #5a6490,3px 0 0 #5a6490}button.win.qprof{display:flex;align-items:center;gap:10px;margin:16px 4px 8px;width:calc(100% - 8px);border:0;border-radius:0;background:#1b2348;font-weight:700;text-shadow:2px 2px 0 #0c0c24;box-shadow:0 -3px 0 #e8e8f4,0 3px 0 #e8e8f4,-3px 0 0 #e8e8f4,3px 0 0 #e8e8f4,0 7px 0 0 #0c0c24}button.win.qprof::before,button.win.qpnew::before{content:none}.qav{flex:none;width:44px;height:44px;image-rendering:pixelated;box-shadow:0 0 0 3px #0c0c24}button.win.qprof .qav{width:30px;height:30px;box-shadow:0 0 0 2px #0c0c24}.qtx{flex:1;min-width:0;text-align:left}.qtx .dim{font-size:12px;color:#c8d8ff;text-shadow:none}';
 document.head.appendChild(s)}
 function plain(h){return String(h||'').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim()}
 function isUtil(t){return /Menu principal|Retour|◀/.test(t)}
@@ -24,6 +25,36 @@ function frReady(){return typeof QB!=='undefined'&&QB.fr&&QB.fr.length>=90}
 function loadFr(){if(frReady()){pickBank('fr');return}
 var s=document.createElement('script');s.src='q_fr.js?v='+(self.APP_VERSION||'0');s.onload=function(){setTimeout(function(){pickBank('fr')},0)};s.onerror=function(){try{alert('Questions de français indisponibles : connecte-toi une première fois à Internet.')}catch(e){}};document.head.appendChild(s)}
 function frTile(){return btn('📖 Français <span class="dim">(CM1 · CM2 · 100 questions)</span>',loadFr,'menu')}
+/* ---------- tete avatar pixel art (14x14) calculee a partir du pseudo : meme pseudo = meme tete ---------- */
+var AV_SK=['#f8d0a8','#f0b890','#d89868','#b87848','#8a5430','#f4c8c0'],AV_HR=['#20140c','#4a2c14','#8a4a1c','#d8a838','#c03030','#3058b8','#38985c','#9898a8','#7a3898','#e8e0d0'],AV_OUT='#0c0c24';
+function hsh(s){var h=5381,i;s=String(s||'').trim().toLowerCase();for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h>>>0}
+function avatarSVG(name){var h=hsh(name),P={},x,y,k,skin=AV_SK[h%AV_SK.length],hair=AV_HR[(h>>>3)%AV_HR.length],bg=COL[(h>>>6)%COL.length],shirt=COL[((h>>>6)+3+(h>>>20)%4)%COL.length],st=(h>>>9)%5,mo=(h>>>12)%3,ey=(h>>>14)%3,gl=((h>>>16)%4)===0;
+function set(a,b,c){P[a+','+b]=c}
+function row(a,b,yy,c){var i;for(i=a;i<=b;i++)set(i,yy,c)}
+for(y=3;y<=11;y++)row(3,10,y,skin);set(3,3,null);set(10,3,null);set(3,11,null);set(10,11,null);
+row(2,11,12,shirt);row(2,11,13,shirt);row(6,7,12,skin);
+if(st===0){row(4,9,2,hair);row(3,10,3,hair);set(3,4,hair);set(10,4,hair)}
+else if(st===1){row(4,9,2,hair);row(3,10,3,hair);for(y=3;y<=9;y++){set(2,y,hair);set(11,y,hair)}for(y=4;y<=9;y++){set(3,y,hair);set(10,y,hair)}}
+else if(st===2){set(4,1,hair);set(6,1,hair);set(8,1,hair);row(3,10,2,hair);row(3,10,3,hair)}
+else if(st===3){row(3,10,2,shirt);row(3,10,3,shirt);row(2,11,4,shirt)}
+else{row(4,9,1,hair);row(3,10,2,hair);row(2,11,3,hair);for(y=4;y<=7;y++){set(2,y,hair);set(11,y,hair)}set(3,4,hair);set(10,4,hair)}
+set(5,6,AV_OUT);set(8,6,AV_OUT);
+if(ey===1){set(5,7,AV_OUT);set(8,7,AV_OUT)}else if(ey===2){set(5,5,hair);set(8,5,hair)}
+if(gl){set(4,5,AV_OUT);set(5,5,AV_OUT);set(4,6,AV_OUT);set(4,7,AV_OUT);set(5,7,AV_OUT);set(8,5,AV_OUT);set(9,5,AV_OUT);set(9,6,AV_OUT);set(8,7,AV_OUT);set(9,7,AV_OUT);set(6,6,AV_OUT);set(7,6,AV_OUT)}
+if(mo===0){row(6,7,9,'#a03030');set(5,8,'#a03030');set(8,8,'#a03030')}else if(mo===1){row(6,7,9,'#a03030')}else{row(6,7,9,'#a03030');row(6,7,10,'#601818')}
+var O={};for(k in P){if(!P[k])continue;var q=k.split(','),a=+q[0],b=+q[1];[[a+1,b],[a-1,b],[a,b+1],[a,b-1]].forEach(function(n){var kk=n[0]+','+n[1];if(!P[kk]&&n[0]>=0&&n[1]>=0&&n[0]<14&&n[1]<14)O[kk]=1})}
+for(k in O)P[k]=AV_OUT;
+var s="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges'><rect width='14' height='14' fill='"+bg+"'/>";
+for(y=0;y<14;y++){x=0;while(x<14){var c=P[x+','+y];if(!c){x++;continue}var e=x;while(e+1<14&&P[(e+1)+','+y]===c)e++;s+="<rect x='"+x+"' y='"+y+"' width='"+(e-x+1)+"' height='1' fill='"+c+"'/>";x=e+1}}
+return s+'</svg>'}
+function avatarURI(name){return 'data:image/svg+xml,'+encodeURIComponent(avatarSVG(name))}
+function avatarImg(name,sz){return '<img class="qav" alt="" width="'+sz+'" height="'+sz+'" src="'+avatarURI(name)+'">'}
+function hasCls(n,c){return (' '+String(n&&n.className||'')+' ').indexOf(' '+c+' ')>=0}
+function decoratePlayers(){try{
+var kids=[].slice.call(scr.children||[]),pl=(window.QPROF&&window.QPROF.list&&window.QPROF.list())||[],cur=window.QPROF&&window.QPROF.current&&window.QPROF.current(),i=0;
+kids.forEach(function(r){
+if(hasCls(r,'qprow')){var p=pl[i++],b=r.children&&r.children[0];if(p&&b&&!hasCls(b,'qavd')){b.innerHTML=avatarImg(p.name,44)+'<span class="qtx">'+b.innerHTML+'</span>';b.className=String(b.className||'')+' qavd'}}
+else if(hasCls(r,'qprof')&&cur&&!hasCls(r,'qavd')){r.innerHTML=avatarImg(cur.name,30)+'<span class="qtx">'+String(r.innerHTML||'').replace(/^\s*👤\s*/,'')+'</span>';r.className=String(r.className||'')+' qavd'}})}catch(e){}}
 function decorate(Q){if(!Q||!Q.btns.length)return;
 var start=[].slice.call(scr.children||[]).filter(function(e){return e.tagName==='BUTTON'&&/Commencer|Nouvelle qu/i.test(plain(e.innerHTML))})[0];if(!start)return;
 var btns=isTest()?[civicTile()]:Q.btns;
@@ -71,8 +102,8 @@ killFx=function(b){var r=okf.apply(this,arguments);potion(b);return r}}}
 /* a CHAQUE image tant qu'aucune reponse n'a ete donnee (run.asked, compte par ux.js au clic sur une reponse) : 8 coeurs pleins. Aucun degat n'est possible avant la 1re reponse, donc rien n'est annule. */
 function hookScene(){var osc=window.scene;if(typeof osc!=='function')return;
 window.scene=function(){try{noBoss();if(isTest()&&typeof run!=='undefined'&&run&&!run.over&&!(run.asked>0)){run.hp=Math.max(run.hp||0,8);run.maxhp=Math.max(run.maxhp||0,8)}}catch(e){}return osc.apply(this,arguments)}}
-window.addEventListener('load',function(){try{hookCivic()}catch(e){}try{hookStart()}catch(e){}try{hookScene()}catch(e){}try{css();
+window.addEventListener('load',function(){try{if(typeof MutationObserver==='function'&&typeof scr!=='undefined')new MutationObserver(function(){decoratePlayers()}).observe(scr,{childList:true})}catch(e){}try{hookCivic()}catch(e){}try{hookStart()}catch(e){}try{hookScene()}catch(e){}try{css();
 if(typeof themePick==='function'&&typeof title==='function'){tpOrig=themePick;var ot=title;
-title=function(){var Q=null;try{Q=collect()}catch(e){}var r=ot.apply(this,arguments);try{decorate(Q)}catch(e){}return r};
+title=function(){var Q=null;try{Q=collect()}catch(e){}var r=ot.apply(this,arguments);try{decorate(Q)}catch(e){}decoratePlayers();return r};
 themePick=function(){return title()}}}catch(e){}});
 })();
