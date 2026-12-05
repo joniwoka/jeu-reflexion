@@ -1,9 +1,20 @@
-/* v1.50.18 : menu en 3 etapes. 1) Accueil : Commencer, Musique, Galerie, Options (+ joueur). 2) Choix du heros avec, juste dessous, son inventaire / ce qu'il peut acheter (l'Arsenal), bouton Accueil en bas a gauche. 3) Choix du theme (+ code bonus). Aucune regle de jeu n'est modifiee : on reutilise les ecrans existants et on ne fait que les repartir sur 3 pages. Si un element attendu est introuvable, l'ancien ecran reste affiche. */
+/* v1.50.19 : menu en 3 etapes. 1) Accueil : Commencer, Musique, Galerie, Options (+ joueur). 2) Choix du heros avec, juste dessous, son inventaire / ce qu'il peut acheter (l'Arsenal), bouton Accueil en bas a gauche. 3) Choix du theme (+ code bonus). v1.50.19 : boutons du menu (Commencer, tuiles, Accueil, navigation) uniformises dans le style pixel art du jeu (cadre clair carre, ombre dure, texte ombre, enfoncement au toucher) ; envolee de nuages translucides de gauche a droite sur la scene du heros au lancement du jeu (une fois, ignoree si l'appareil reduit les animations). Aucune regle de jeu n'est modifiee. Si un element attendu est introuvable, l'ancien ecran reste affiche. */
 (function(){
 if(window.__flow||typeof title!=='function'||typeof scr==='undefined')return;window.__flow=1;
 var TT=title,OA=(typeof arsenal==='function')?arsenal:null,step='home';
+var FR='0 -3px 0 #e8e8f4,0 3px 0 #e8e8f4,-3px 0 0 #e8e8f4,3px 0 0 #e8e8f4',FRD='0 -3px 0 #8a96c8,0 3px 0 #8a96c8,-3px 0 0 #8a96c8,3px 0 0 #8a96c8';
 function css(){if(document.getElementById('flowcss'))return;var s=document.createElement('style');s.id='flowcss';
-s.textContent='.fstep{font-size:12px;color:#9aa6c4;margin-bottom:2px}.fnav{display:flex;justify-content:space-between;align-items:stretch;gap:10px;margin-top:16px}.fnav button.win{margin:0;min-height:52px;width:auto;text-align:center}.fnav button.win::before{content:none}.fnav button.fb{flex:0 0 38%;text-align:left}.fnav button.cta{flex:1}.tiles.f3{grid-template-columns:repeat(3,1fr)}';
+s.textContent='.fstep{font-size:12px;color:#9aa6c4;margin-bottom:2px}.fnav{display:flex;justify-content:space-between;align-items:stretch;gap:16px;margin:18px 4px 6px}.fnav button.win{margin:0;width:auto;text-align:center}.fnav button.fb{flex:0 0 40%}.fnav button.cta{flex:1}'
++'.tiles.f3{grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 4px 6px}'
++'button.win.cta,.fnav button.win,.tiles button.win.tile{border:0;border-radius:0;color:#fff;font-weight:700;letter-spacing:.4px;text-shadow:2px 2px 0 #0c0c24;transition:none}'
++'button.win.cta{display:flex;align-items:center;justify-content:center;text-align:center;min-height:58px;margin:14px 4px 8px;width:calc(100% - 8px);font-size:17px;background:#27408f;box-shadow:'+FR+',0 7px 0 0 #0c0c24,inset 0 -4px 0 rgba(0,0,0,.3),inset 0 4px 0 rgba(255,255,255,.14)}'
++'button.win.cta:active{transform:translateY(3px);background:#27408f;box-shadow:'+FR+',0 4px 0 0 #0c0c24,inset 0 -4px 0 rgba(0,0,0,.3)}'
++'.fnav button.win{min-height:56px;font-size:15px}.fnav button.cta{margin:0;width:auto}'
++'.fnav button.fb,.tiles button.win.tile{background:#10142a;color:#e8e8f4;box-shadow:'+FRD+',0 7px 0 0 #0c0c24;font-size:14px}'
++'.fnav button.fb{display:flex;align-items:center}'
++'.fnav button.fb:active,.tiles button.win.tile:active{transform:translateY(3px);background:#1b2348;box-shadow:'+FRD+',0 4px 0 0 #0c0c24}'
++'.tiles button.win.tile{min-height:72px;padding:8px 2px}.tiles button.win.tile b{text-shadow:none}'
++'.fnav button.win::before,button.win.cta::before{content:none}';
 document.head.appendChild(s)}
 function isCls(n,c){return (' '+String(n&&n.className||'')+' ').indexOf(' '+c+' ')>=0}
 function top(){try{window.scrollTo(0,0)}catch(e){}}
@@ -36,4 +47,26 @@ title=function(){return homeStep()};
 themePick=function(){return step==='hero'?heroStep():themeStep()};
 arsenal=function(){if(step==='hero')return heroStep();return OA?OA.apply(this,arguments):undefined};
 if(typeof startQuiz==='function'){var oq=startQuiz;startQuiz=function(){step='play';return oq.apply(this,arguments)}}
+css();
+/* ---------- envolee de nuages translucides au lancement ---------- */
+var DUR=1900,CL=[[.10,.9,46,.55,.9],[.32,.45,30,.5,1.0],[.55,.7,52,.5,.8],[.74,.2,34,.45,1.1],[.20,.0,26,.4,1.2],[.88,.55,40,.5,.95],[.46,.12,22,.35,1.3]];
+function bumps(r,k){var a=[[0,0,r],[-r*.8,r*.25,r*.7],[r*.85,r*.2,r*.75],[-r*.3,-r*.35,r*.6],[r*.35,-r*.45,r*.55]];return a}
+function drawCloud(c,x,y,r,al){var b=bumps(r),yy,i,mn,mx,h,dx,dy,rr,st=2;c.globalAlpha=al;
+for(yy=-Math.ceil(r*1.1);yy<=Math.ceil(r*.7);yy+=st){mn=1e9;mx=-1e9;
+for(i=0;i<b.length;i++){dy=yy-b[i][1];rr=b[i][2];if(Math.abs(dy)<=rr){h=Math.sqrt(rr*rr-dy*dy);mn=Math.min(mn,b[i][0]-h);mx=Math.max(mx,b[i][0]+h)}}
+if(mx>mn){c.fillStyle=yy>r*.25?'#b8c4f0':yy>-r*.1?'#e4eaff':'#ffffff';c.fillRect(Math.round((x+mn)/2)*2,Math.round((y+yy)/2)*2,Math.max(2,Math.round((mx-mn)/2)*2),st)}}
+c.globalAlpha=1}
+function sweep(){try{if(window.__fc)return;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var cv=document.getElementById('cv');if(!cv)return;window.__fc=1;var r=cv.getBoundingClientRect(),o=document.createElement('canvas');
+o.width=320;o.height=180;o.style.cssText='position:absolute;left:'+(r.left+window.pageXOffset)+'px;top:'+(r.top+window.pageYOffset)+'px;width:'+r.width+'px;height:'+r.height+'px;image-rendering:pixelated;pointer-events:none;z-index:6;border-radius:12px';
+document.body.appendChild(o);var c=o.getContext('2d'),t0=null;c.imageSmoothingEnabled=false;
+function fr(ts){if(t0===null)t0=ts;var p=(ts-t0)/DUR,i,q,x,al;c.clearRect(0,0,320,180);
+if(p>=1){if(o.parentNode)o.parentNode.removeChild(o);return}
+for(i=0;i<CL.length;i++){q=CL[i];var pp=Math.min(1,Math.max(0,(p*q[4]*1.15)-q[3]*.35));x=-70+(320+140)*pp;al=Math.min(1,pp*6)*Math.min(1,(1-pp)*6)*.62;if(al>0)drawCloud(c,x,q[1]*150+14,q[2],al)}
+requestAnimationFrame(fr)}
+requestAnimationFrame(fr)}catch(e){}}
+function start(){setTimeout(sweep,250)}
+var de=document.documentElement;
+if(de.classList.contains('introgo'))start();
+else{try{var mo=new MutationObserver(function(){if(de.classList.contains('introgo')){mo.disconnect();start()}});mo.observe(de,{attributes:true,attributeFilter:['class']})}catch(e){}setTimeout(function(){start()},4500)}
 })();
