@@ -1,8 +1,8 @@
-/* v1.50.17 : (a) le vol par attaque devient : approche, un coup par dague (2 coups), PUIS saut sur l'ennemi (atterrissage sur lui, les deux lames ensemble) et vol ; (b) Arsenal du brigand : epees -> dagues, boucliers -> capes (noms, descriptions et icones pixel art au format des autres objets) ; (c) le Couteau de feu devient la Dague de feu, avec une icone au meme format que les armes. v1.50.16 : brigand : (1) un halo de lumiere par couteau, a la place de celui de l'epee du paladin mal place sur ses sprites (meme animation : disque de 6 px qui pulse + 3 etincelles qui tournent) ; (2) le sort elementaire du brigand est remplace par le « vol par attaque » : potion (1 cas sur 5), 100 pieces d'or (3 sur 5) ou Dague de feu (1 sur 5) ; (3) la Dague de feu, rangee dans l'Arsenal, permet une fois par quete de declencher au choix le vol par attaque ou le sort de feu, sans toucher a la charge. Seul le heros « rogue » est concerne. */
+/* v1.50.20 : vol par attaque : le brigand atterrit maintenant AU MEME NIVEAU que l'ennemi (sur le sol, dans l'ennemi), et non plus au-dessus ; le mot « potion » affiche sur la scene est plus petit et d'une couleur plus discrete mais lisible. v1.50.17 : (a) le vol par attaque devient : approche, un coup par dague (2 coups), PUIS saut sur l'ennemi et vol ; (b) Arsenal du brigand : epees -> dagues, boucliers -> capes (noms, descriptions et icones pixel art au format des autres objets) ; (c) le Couteau de feu devient la Dague de feu, avec une icone au meme format que les armes. v1.50.16 : brigand : (1) un halo de lumiere par couteau ; (2) le sort elementaire du brigand est remplace par le « vol par attaque » : potion (1 cas sur 5), 100 pieces d'or (3 sur 5) ou Dague de feu (1 sur 5) ; (3) la Dague de feu, rangee dans l'Arsenal, permet une fois par quete de declencher au choix le vol par attaque ou le sort de feu, sans toucher a la charge. Seul le heros « rogue » est concerne. */
 (function(){
 var BLD={0:[25,28],1:[25,28],2:[27,28],3:[26,28],4:[27,28],5:[20,8],6:[42,29],7:[40,30]};
 var KN={0:[[39,37]],1:[[23,34]],2:[[28,34]],3:[[24,33]],4:[[30,34]],5:[[12,5],[38,34]],6:[[49,23],[16,31]],7:[[49,23],[16,31]]};
-var TK=56,END=100,ST=null,HL=null,inD=0,odh=null,KFD='Butin du vol par attaque du brigand. Une fois par quête, elle déclenche au choix le vol par attaque ou le sort de feu.';
+var TK=56,END=100,ST=null,HL=null,inD=0,odh=null,POT=0,KFD='Butin du vol par attaque du brigand. Une fois par quête, elle déclenche au choix le vol par attaque ou le sort de feu.';
 function rogue(){try{return S.hero==='rogue'}catch(e){return false}}
 function frameOf(st){var pose=st.pose||'idle',t=st.t||0,p=st.p||0,fr=5,rot=0;
 if(pose==='walk')fr=1+(Math.floor(t/5)%4);
@@ -24,13 +24,13 @@ window.R=function(c,x,y,w,h,col){if(HL&&HL.done&&w===1&&h===1&&!inD)return;retur
 /* ---------- animation du vol par attaque ---------- */
 function geo(){var E=ENM[kind],D=kind==='dragon',ex=D?132:312-E.w*2;return{ex:ex,tx:ex+E.w,ty:134-E.h,D:D}}
 function ease(u){return u*u*(3-2*u)}
-function stealPose(f,x0,st0){var x1=x0+ST.dx,x2=Math.max(x1,ST.x2),L=ST.lift,x=x0,y=0,p=.1,pose='attack',u;
+function stealPose(f,x0,st0){var x1=x0+ST.dx,x2=Math.max(x1,ST.x2),x=x0,y=0,p=.1,pose='attack',u;
 if(f<14){u=f/14;x=x0+(x1-x0)*ease(u);pose='walk'}
 else if(f<26){x=x1;p=.42}
 else if(f<38){x=x1}
-else if(f<54){u=(f-38)/16;x=x1+(x2-x1)*ease(u);y=-Math.round(L*u+Math.sin(Math.PI*u)*30)}
-else if(f<78){x=x2;y=-L;if(f<66)p=.7;else{pose='ready';p=0}}
-else{u=Math.min(1,(f-78)/22);x=x2+(x0-x2)*ease(u);y=-Math.round(L*(1-u)+Math.sin(Math.PI*u)*28)}
+else if(f<54){u=(f-38)/16;x=x1+(x2-x1)*ease(u);y=-Math.round(Math.sin(Math.PI*u)*30)}
+else if(f<78){x=x2;if(f<66)p=.7;else{pose='ready';p=0}}
+else{u=Math.min(1,(f-78)/22);x=x2+(x0-x2)*ease(u);y=-Math.round(Math.sin(Math.PI*u)*28)}
 return{x:Math.round(x),y:y,st:Object.assign({},st0,{pose:pose,p:p,t:st0.t||T})}}
 function install(){var cur=window.drawHero;if(typeof cur!=='function'||cur.__r2)return;odh=cur;
 window.drawHero=function(c,x,y,sc,st){
@@ -49,11 +49,11 @@ function strikeEnd(){var wasBoss=ST.boss,extra='',r=ST.rew,cap=Math.max(run.maxh
 if(wasBoss){run.bossHP-=5;run.bossHits=Math.ceil((10-Math.max(run.bossHP,0))/run.bossDmg);ehp=Math.max(0,run.bossHP)/10;
 if(run.bossHP<=0){extra=bossKill();killFx(true)}else{eflash=20;shk=14;fl.push({t:'-5 PV',x:200,y:70,c:'#ffe060',life:60})}}
 else{run.en.hp=0;ehp=0;killFx(false)}
-if(r==='potion'){if(run.hp<cap){run.hp++;run.potions=(run.potions||0)+1;try{sfxx('heal')}catch(e){}msg='🧪 Il lui vole une potion et la boit : +1 ♥';fx='+1 ♥'}else{msg='🧪 Il lui vole une potion, mais tes cœurs sont déjà au maximum.';fx='🧪 potion'}}
+if(r==='potion'){if(run.hp<cap){run.hp++;run.potions=(run.potions||0)+1;try{sfxx('heal')}catch(e){}msg='🧪 Il lui vole une potion et la boit : +1 ♥';fx='+1 ♥'}else{msg='🧪 Il lui vole une potion, mais tes cœurs sont déjà au maximum.';fx=null;POT=80}}
 else if(r==='knife'&&typeof ownd==='function'&&!ownd('kf')){S.owned.push('kf');try{ACT()}catch(e){}msg='🗡🔥 Il lui vole une <b>Dague de feu</b> ! Elle est rangée dans l’Arsenal.';fx='🗡🔥 DAGUE DE FEU !'}
 else if(r==='knife'){S.gold+=100;run.earned+=100;msg='🗡🔥 Une Dague de feu : tu en as déjà une, il la revend pour <b>+100 or</b>.';fx='+100 or'}
 else{S.gold+=100;run.earned+=100;msg='💰 Il lui vole une bourse : <b>+100 or</b>.';fx='+100 or'}
-fl.push({t:fx,x:r==='knife'?30:60,y:60,c:r==='potion'?'#60ff90':'#ffd830',life:90});
+if(fx)fl.push({t:fx,x:r==='knife'?30:60,y:60,c:r==='potion'?'#60ff90':'#ffd830',life:90});
 say('<br><span class="gold">'+msg+'</span>'+extra);save();try{hud(wasBoss&&!run.boss?hearts()+' · BOSS vaincu':prog())}catch(e){}}
 function finish(){var wasBoss=ST.boss;ST=null;scr.appendChild(btn('Suivant ▶',function(){run.i++;if(!wasBoss)run.reg++;next()},'menu'))}
 function stepST(){var f=ST.f,g=geo(),h,n;
@@ -62,11 +62,15 @@ if(f===TK)strikeEnd();
 if(f>=END){finish();return}
 for(n=1;n<=3;n++){h=ST.h[n];if(h!==undefined)slash(g.tx,g.ty,n,f-h,n===3)}
 ST.f++}
+/* mot « potion » discret : petit, gris-vert clair, avec un fin contour sombre */
+function drawPot(){if(POT<=0)return;var age=80-POT,y=62-age*.25,al=Math.min(1,POT/20,age/8+.2);
+try{cx.save();cx.globalAlpha=al;cx.font='bold 10px sans-serif';cx.textAlign='left';cx.lineWidth=3;cx.lineJoin='round';cx.strokeStyle='rgba(6,8,24,.85)';cx.strokeText('🧪 potion',60,y);cx.fillStyle='#b4c8bc';cx.fillText('🧪 potion',60,y);cx.restore()}catch(e){}
+POT--}
 function lock(bs,list){bs.forEach(function(b){b.disabled=true});list.forEach(function(b){if(b&&b.remove)b.remove()});dropKf()}
 function dropKf(){try{[].slice.call(scr.querySelectorAll('.kfb')).forEach(function(b){b.remove()})}catch(e){}}
 function startSteal(bs,info,sp,fb,knife){var wasBoss=run.boss,g=wasBoss?30:10,r=Math.random(),gm=geo();
 lock(bs,[sp,fb]);if(knife)run.kfUsed=true;else run.charge=0;run.specials++;S.gold+=g;run.earned+=g;
-ST={f:0,boss:wasBoss,rew:r<.2?'potion':r<.8?'gold':'knife',dx:gm.D?0:Math.max(0,gm.ex-100-36),x2:gm.D?66:gm.tx-50,lift:Math.min(ENM[kind].h*2,46),info:info,h:{}};
+ST={f:0,boss:wasBoss,rew:r<.2?'potion':r<.8?'gold':'knife',dx:gm.D?0:Math.max(0,gm.ex-100-36),x2:gm.D?66:gm.tx-50,info:info,h:{}};
 try{sfxx('special')}catch(e){}
 fl.push({t:'🗡 VOL PAR ATTAQUE !',x:10,y:50,c:'#ffe060',life:80});
 info.innerHTML+='<hr><span class="gold">🗡 Le brigand frappe deux fois (un coup par dague), puis bondit sur l’ennemi pour le voler… +'+g+' or</span>';
@@ -120,7 +124,7 @@ try{var ocs=window.castSpell;if(typeof ocs==='function')window.castSpell=functio
 try{var oas=window.ask;if(typeof oas==='function')window.ask=function(){var r=oas.apply(this,arguments);try{decorateAsk()}catch(e){}return r}}catch(e){}
 try{var oan=window.answer;if(typeof oan==='function')window.answer=function(){dropKf();return oan.apply(this,arguments)}}catch(e){}
 try{var ofl=window.flee;if(typeof ofl==='function')window.flee=function(){dropKf();return ofl.apply(this,arguments)}}catch(e){}
-try{var osc=window.scene;if(typeof osc==='function')window.scene=function(){var r=osc.apply(this,arguments);if(ST){try{if(typeof mode!=='undefined'&&mode!=='quiz')ST=null;else stepST()}catch(e){ST=null}}return r}}catch(e){}
+try{var osc=window.scene;if(typeof osc==='function')window.scene=function(){var r=osc.apply(this,arguments);if(ST){try{if(typeof mode!=='undefined'&&mode!=='quiz')ST=null;else stepST()}catch(e){ST=null}}try{drawPot()}catch(e){POT=0}return r}}catch(e){}
 try{var obk=window.bossKill;if(typeof obk==='function')window.bossKill=function(){var r=obk.apply(this,arguments);return rogue()&&typeof r==='string'?r.replace('Lame du dragon','Dague du dragon').replace('Bouclier de chêne','Cape de cuir'):r}}catch(e){}
 try{icons()}catch(e){}
 try{var oar=window.arsenal;if(typeof oar==='function')window.arsenal=function(){var sv=rogue()?swapIn():null,r;try{r=oar.apply(this,arguments)}finally{if(sv)swapOut(sv)}
