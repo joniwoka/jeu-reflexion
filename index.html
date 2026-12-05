@@ -54,7 +54,6 @@ for(j=0;j<h;j++)for(l=0;l<w;l++)if(d[(j*w+l)*4+3]>120)a.push([l,j]);
 a.forEach(function(p){for(dx=-1;dx<=1;dx++)for(dy=-1;dy<=1;dy++)if(dx||dy)R(ox+(p[0]+dx)*s,cy+(p[1]+dy)*s,s,s,line)});
 a.forEach(function(p){R(ox+p[0]*s,cy+p[1]*s,s,s,p[1]<h*.5?top:bot)})}
 px('QUÊTE DU SAVOIR',14,2,'#fff0a0','#ffd830','#4a1800',38);
-px('Culture générale vidéoludique',8,2,'#ffffff','#c8d0ff','#201040',76);
 for(x=96;x<224;x++)R(x,112,1,2,Math.abs(x-160)<40?'#ffd830':Math.abs(x-160)<56?'#c08818':'#805808');
 var n=0;iv=setInterval(function(){if(!document.getElementById('intro')){clearInterval(iv);return}n=(n+1)%4;R(138,142,44,6,'#04061a');for(var q=0;q<n&&q<3;q++)R(140+q*14,142,6,6,'#ffd830')},280)}catch(e){if(iv)clearInterval(iv)}})()</script>
 <script>function showErr(m){var d=document.getElementById('err');if(!d){d=document.createElement('pre');d.id='err';d.style.cssText='position:fixed;left:0;right:0;bottom:0;max-height:40%;overflow:auto;margin:0;padding:8px;background:#600;color:#fff;font:12px monospace;z-index:99;white-space:pre-wrap';document.body.appendChild(d)}d.textContent+=m+' | '}window.addEventListener('error',function(e){showErr((e.message||'erreur')+' ('+String(e.filename||'').split('/').pop()+':'+e.lineno+')')});window.addEventListener('unhandledrejection',function(e){showErr('promesse: '+(e.reason&&e.reason.message||e.reason))})</script>
