@@ -1,4 +1,4 @@
-/* v1.50.21 : menu en 3 etapes. 1) Accueil : Commencer, Musique, Galerie, Options (+ joueur). 2) Choix du heros avec, juste dessous, son inventaire / ce qu'il peut acheter (l'Arsenal), bouton Accueil en bas a gauche. 3) Choix du theme (+ code bonus). v1.50.19 : boutons du menu uniformises dans le style pixel art du jeu. v1.50.21 : nuages du lancement plus transparents, qui s'effacent en fondu en allant vers la droite et sortent entierement de l'ecran avant la fin de l'animation (plus de disparition brusque). Aucune regle de jeu n'est modifiee. Si un element attendu est introuvable, l'ancien ecran reste affiche. */
+/* v1.50.22 : menu en 3 etapes (accueil, heros + inventaire, theme), boutons pixel art, nuages au lancement. v1.50.22 : mise a jour : un ecran d'attente bloque le jeu pendant toute l'installation d'une nouvelle version (le jeu redemarre ensuite tout seul), puis une fenetre « Nouveautes » resume ce qui a change. Pour ajouter des nouveautes a la prochaine version, ajouter une ligne en tete de la liste NEWS. Aucune regle de jeu n'est modifiee. Si un element attendu est introuvable, l'ancien ecran reste affiche. */
 (function(){
 if(window.__flow||typeof title!=='function'||typeof scr==='undefined')return;window.__flow=1;
 var TT=title,OA=(typeof arsenal==='function')?arsenal:null,step='home';
@@ -14,7 +14,12 @@ s.textContent='.fstep{font-size:12px;color:#9aa6c4;margin-bottom:2px}.fnav{displ
 +'.fnav button.fb{display:flex;align-items:center}'
 +'.fnav button.fb:active,.tiles button.win.tile:active{transform:translateY(3px);background:#1b2348;box-shadow:'+FRD+',0 4px 0 0 #0c0c24}'
 +'.tiles button.win.tile{min-height:72px;padding:8px 2px}.tiles button.win.tile b{text-shadow:none}'
-+'.fnav button.win::before,button.win.cta::before{content:none}';
++'.fnav button.win::before,button.win.cta::before{content:none}'
++'.fov{position:fixed;left:0;top:0;right:0;bottom:0;z-index:10000;background:rgba(4,6,26,.94);display:flex;align-items:center;justify-content:center;padding:18px}'
++'.fbx{width:100%;max-width:420px;max-height:84vh;overflow:auto;background:#10142a;color:#e8e8f4;padding:16px 16px 18px;box-shadow:'+FRD+',0 7px 0 0 #0c0c24}'
++'.fbx h2{margin:0 0 8px;font-size:18px;color:#ffd24a;text-shadow:2px 2px 0 #0c0c24}.fbx .fv{margin:12px 0 4px;font-weight:700;color:#9ad0ff;font-size:14px}.fbx ul{margin:0;padding-left:18px;font-size:14px;line-height:1.45}.fbx li{margin:3px 0}'
++'.fbx .fbar{display:flex;gap:6px;margin:14px 0 4px;justify-content:center}.fbx .fbar i{display:block;width:14px;height:14px;background:#27408f;box-shadow:0 0 0 2px #e8e8f4;opacity:.25}.fbx .fbar i.on{opacity:1;background:#ffd830}'
++'.fbx button.win{margin:14px 0 0;width:100%}';
 document.head.appendChild(s)}
 function isCls(n,c){return (' '+String(n&&n.className||'')+' ').indexOf(' '+c+' ')>=0}
 function top(){try{window.scrollTo(0,0)}catch(e){}}
@@ -49,7 +54,6 @@ arsenal=function(){if(step==='hero')return heroStep();return OA?OA.apply(this,ar
 if(typeof startQuiz==='function'){var oq=startQuiz;startQuiz=function(){step='play';return oq.apply(this,arguments)}}
 css();
 /* ---------- envolee de nuages translucides au lancement ---------- */
-/* [hauteur 0..1, rayon, depart (ms), duree de traversee (ms)] : chaque nuage traverse tout l'ecran, de hors-champ a hors-champ */
 var CL=[[.90,46,0,1500],[.45,30,150,1250],[.70,52,350,1700],[.20,34,500,1350],[0,26,250,1100],[.55,40,650,1550],[.12,22,800,1200]],BASE=.34;
 function bumps(r){return [[0,0,r],[-r*.8,r*.25,r*.7],[r*.85,r*.2,r*.75],[-r*.3,-r*.35,r*.6],[r*.35,-r*.45,r*.55]]}
 function drawCloud(c,x,y,r,al){var b=bumps(r),yy,i,mn,mx,h,dy,rr,st=2;c.globalAlpha=al;
@@ -70,8 +74,41 @@ if(al>.004)drawCloud(c,x,q[0]*150+14,q[1],al)}
 if(!alive||t>6000){if(o.parentNode)o.parentNode.removeChild(o);return}
 requestAnimationFrame(fr)}
 requestAnimationFrame(fr)}catch(e){}}
-function start(){setTimeout(sweep,250)}
+function start(cb){setTimeout(cb,250)}
 var de=document.documentElement;
-if(de.classList.contains('introgo'))start();
-else{try{var mo=new MutationObserver(function(){if(de.classList.contains('introgo')){mo.disconnect();start()}});mo.observe(de,{attributes:true,attributeFilter:['class']})}catch(e){}setTimeout(function(){start()},4500)}
+function afterIntro(cb){if(de.classList.contains('introgo'))start(cb);
+else{try{var mo=new MutationObserver(function(){if(de.classList.contains('introgo')){mo.disconnect();start(cb)}});mo.observe(de,{attributes:true,attributeFilter:['class']})}catch(e){}setTimeout(function(){start(cb)},4500)}}
+afterIntro(sweep);
+/* ---------- nouveautes (plus recent en premier) ---------- */
+var NEWS=[
+['1.50.22',['Mise \u00e0 jour : un \u00e9cran d\u2019attente bloque le jeu jusqu\u2019\u00e0 la fin de l\u2019installation, puis le jeu red\u00e9marre tout seul.','Nouvelle fen\u00eatre \u00ab Nouveaut\u00e9s \u00bb apr\u00e8s chaque mise \u00e0 jour.']],
+['1.50.21',['Image d\u2019intro : la phrase \u00ab Culture g\u00e9n\u00e9rale vid\u00e9oludique \u00bb est retir\u00e9e.','Nuages du lancement plus transparents, qui s\u2019effacent en fondu vers la droite et sortent enti\u00e8rement de l\u2019\u00e9cran.']],
+['1.50.20',['Brigand : son saut de vol par attaque le fait atterrir au m\u00eame niveau que l\u2019ennemi.','Le mot \u00ab potion \u00bb affich\u00e9 sur la sc\u00e8ne est plus petit et plus discret.']],
+['1.50.19',['Boutons du menu uniformis\u00e9s dans le style pixel art du jeu.','Envol\u00e9e de nuages sur la sc\u00e8ne du h\u00e9ros au lancement.']],
+['1.50.18',['Menu en 3 \u00e9tapes : accueil, choix du h\u00e9ros avec son inventaire, puis choix du th\u00e8me.']],
+['1.50.17',['Brigand : vol par attaque en deux coups puis saut sur l\u2019ennemi.','Arsenal du brigand : dagues et capes. Le Couteau de feu devient la Dague de feu.']]];
+function vcmp(a,b){a=String(a).split('.');b=String(b).split('.');for(var i=0;i<3;i++){var d=(+a[i]||0)-(+b[i]||0);if(d)return d}return 0}
+function ver(){try{return String(self.APP_VERSION||'')}catch(e){return ''}}
+function esc2(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function modal(inner,id){var o=document.createElement('div');o.className='fov';o.id=id;var b=document.createElement('div');b.className='fbx';b.innerHTML=inner;o.appendChild(b);document.body.appendChild(o);return o}
+function showNews(){try{var cur=ver(),last=null,sv,list,html,i,j;if(!cur)return;
+try{last=localStorage.getItem('qsv_lastver')}catch(e){}
+try{localStorage.setItem('qsv_lastver',cur)}catch(e){}
+if(last===cur)return;
+if(!last){var old=false;try{old=!!(S&&((S.best|0)>0||(S.gold|0)>0||(S.items&&S.items.length)||(S.unlocked&&S.unlocked.length)))}catch(e){}if(!old)return;last='0.0.0'}
+list=NEWS.filter(function(n){return vcmp(n[0],last)>0&&vcmp(n[0],cur)<=0}).slice(0,4);if(!list.length)return;
+html='<h2>\u2728 Mise \u00e0 jour install\u00e9e</h2><div class="dim">Version '+esc2(cur)+(last!=='0.0.0'?' (depuis la '+esc2(last)+')':'')+'</div>';
+for(i=0;i<list.length;i++){html+='<div class="fv">Version '+esc2(list[i][0])+'</div><ul>';for(j=0;j<list[i][1].length;j++)html+='<li>'+esc2(list[i][1][j])+'</li>';html+='</ul>'}
+var o=modal(html,'fnews');var b=btn('\u25b6 Continuer',function(){if(o.parentNode)o.parentNode.removeChild(o)},'cta');o.firstChild.appendChild(b)}catch(e){}}
+afterIntro(function(){setTimeout(showNews,500)});
+/* ---------- mise a jour : attente obligatoire jusqu'a la fin de l'installation ---------- */
+var UPD=null,UT=null,UI=null;
+function hideUpd(){if(UI){clearInterval(UI);UI=null}if(UT){clearTimeout(UT);UT=null}if(UPD&&UPD.parentNode)UPD.parentNode.removeChild(UPD);UPD=null}
+function showUpd(){if(UPD)return;css();UPD=modal('<h2>\u27f3 Mise \u00e0 jour en cours</h2><div id="fut">Installation de la nouvelle version\u2026 Ne ferme pas le jeu : il red\u00e9marrera tout seul quand ce sera termin\u00e9.</div><div class="fbar"><i></i><i></i><i></i><i></i><i></i></div>','fupd');
+var k=0,bars=UPD.querySelectorAll('.fbar i');UI=setInterval(function(){k=(k+1)%(bars.length+1);for(var i=0;i<bars.length;i++)bars[i].className=i<k?'on':''},320);
+UT=setTimeout(function(){try{var t=document.getElementById('fut');if(t)t.textContent='L\u2019installation est plus longue que pr\u00e9vu (connexion lente ?). Tu peux attendre encore ou continuer \u00e0 jouer : la mise \u00e0 jour s\u2019appliquera plus tard.';var b=btn('Continuer sans attendre',hideUpd,'cta');UPD.firstChild.appendChild(b)}catch(e){}},45000)}
+function track(w){try{if(!w||!navigator.serviceWorker.controller)return;showUpd();
+w.addEventListener('statechange',function(){if(w.state==='activating'||w.state==='activated'){var t=document.getElementById('fut');if(t)t.textContent='Installation termin\u00e9e. Red\u00e9marrage du jeu\u2026'}
+if(w.state==='redundant')hideUpd()})}catch(e){}}
+try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistration().then(function(reg){if(!reg)return;if(reg.installing)track(reg.installing);reg.addEventListener('updatefound',function(){track(reg.installing)})}).catch(function(){})}}catch(e){}
 })();
