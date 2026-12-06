@@ -1,11 +1,11 @@
-/* v1.50.23 : menu en 3 etapes (accueil, heros, theme), boutons pixel art, nuages au lancement, ecran d'attente de mise a jour et fenetre Nouveautes. v1.50.23 : page du choix du heros desencombree : l'Arsenal (inventaire et achats du heros) est cache par defaut et ne s'affiche que quand on appuie sur le bouton « Arsenal », a cote du bouton « Choisir le theme » ; l'etat ouvert est conserve apres un achat. Pour ajouter des nouveautes a la prochaine version, ajouter une ligne en tete de la liste NEWS. Aucune regle de jeu n'est modifiee. Si un element attendu est introuvable, l'ancien ecran reste affiche. */
+/* v1.50.24 : menu en 3 etapes (accueil, heros, theme), boutons pixel art, nuages au lancement, ecran d'attente de mise a jour et fenetre Nouveautes, arsenal masque sur la page du heros. v1.50.24 : le code bonus quitte la page du choix du theme et passe sur la page d'accueil : un bouton « Code » place a cote d'Options deroule (ou replie) le champ de saisie du code. Pour ajouter des nouveautes a la prochaine version, ajouter une ligne en tete de la liste NEWS. Aucune regle de jeu n'est modifiee. Si un element attendu est introuvable, l'ancien ecran reste affiche. */
 (function(){
 if(window.__flow||typeof title!=='function'||typeof scr==='undefined')return;window.__flow=1;
 var TT=title,OA=(typeof arsenal==='function')?arsenal:null,step='home',invOpen=false;
 var FR='0 -3px 0 #e8e8f4,0 3px 0 #e8e8f4,-3px 0 0 #e8e8f4,3px 0 0 #e8e8f4',FRD='0 -3px 0 #8a96c8,0 3px 0 #8a96c8,-3px 0 0 #8a96c8,3px 0 0 #8a96c8';
 function css(){if(document.getElementById('flowcss'))return;var s=document.createElement('style');s.id='flowcss';
 s.textContent='.fstep{font-size:12px;color:#9aa6c4;margin-bottom:2px}.fnav{display:flex;justify-content:space-between;align-items:stretch;gap:16px;margin:18px 4px 6px}.fnav button.win{margin:0;width:auto;text-align:center}.fnav button.fb{flex:0 0 40%}.fnav button.cta{flex:1}'
-+'.tiles.f3{grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 4px 6px}'
++'.tiles.f3{grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 4px 6px}.tiles.f4{grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 4px 6px}'
 +'button.win.cta,.fnav button.win,.tiles button.win.tile{border:0;border-radius:0;color:#fff;font-weight:700;letter-spacing:.4px;text-shadow:2px 2px 0 #0c0c24;transition:none}'
 +'button.win.cta{display:flex;align-items:center;justify-content:center;text-align:center;min-height:58px;margin:14px 4px 8px;width:calc(100% - 8px);font-size:17px;background:#27408f;box-shadow:'+FR+',0 7px 0 0 #0c0c24,inset 0 -4px 0 rgba(0,0,0,.3),inset 0 4px 0 rgba(255,255,255,.14)}'
 +'button.win.cta:active{transform:translateY(3px);background:#27408f;box-shadow:'+FR+',0 4px 0 0 #0c0c24,inset 0 -4px 0 rgba(0,0,0,.3)}'
@@ -13,7 +13,7 @@ s.textContent='.fstep{font-size:12px;color:#9aa6c4;margin-bottom:2px}.fnav{displ
 +'.fnav button.fb,.tiles button.win.tile{background:#10142a;color:#e8e8f4;box-shadow:'+FRD+',0 7px 0 0 #0c0c24;font-size:14px}'
 +'.fnav button.fb{display:flex;align-items:center}.fnav button.fa{justify-content:center;text-align:center}'
 +'.fnav button.fb:active,.tiles button.win.tile:active{transform:translateY(3px);background:#1b2348;box-shadow:'+FRD+',0 4px 0 0 #0c0c24}'
-+'.fnav button.fb.on{background:#1b2348;color:#ffd24a}'
++'.fnav button.fb.on,.tiles button.win.tile.on{background:#1b2348;color:#ffd24a}'
 +'.tiles button.win.tile{min-height:72px;padding:8px 2px}.tiles button.win.tile b{text-shadow:none}'
 +'.fnav button.win::before,button.win.cta::before{content:none}'
 +'.fov{position:fixed;left:0;top:0;right:0;bottom:0;z-index:10000;background:rgba(4,6,26,.94);display:flex;align-items:center;justify-content:center;padding:18px}'
@@ -32,10 +32,13 @@ else if(k.querySelector&&k.querySelector('#codeIn'))P.code=k;
 else P.rest.push(k)});return P}
 function nav(leftFn,rightLabel,rightFn){var d=document.createElement('div');d.className='fnav';
 d.appendChild(btn('\ud83c\udfe0 Accueil',leftFn,'fb'));d.appendChild(btn(rightLabel,rightFn,'cta'));return d}
-function homeStep(){step='home';css();var P=pieces(),items=P.rest,ti=-1,i;
-items.forEach(function(k,j){if(isCls(k,'tiles')){ti=j;
+function homeStep(){step='home';css();var P=pieces(),items=P.rest,ti=-1,tl=null,i;
+items.forEach(function(k,j){if(isCls(k,'tiles')){ti=j;tl=k;
 [].slice.call(k.querySelectorAll('button')).forEach(function(b){if(/Arsenal|Accueil/.test(b.textContent||''))b.parentNode.removeChild(b)});
-k.className+=' f3'}});
+k.className+=P.code?' f4':' f3'}});
+if(tl&&P.code){var cb=btn('<b>\ud83d\udd11</b>Code',function(){
+if(P.code.parentNode){P.code.parentNode.removeChild(P.code);cb.className=cb.className.replace(' on','')}
+else{tl.parentNode.insertBefore(P.code,tl.nextSibling);cb.className+=' on';var el=document.getElementById('codeIn');if(el){try{el.focus()}catch(e){}}}},'tile');tl.appendChild(cb)}
 var go=btn('\u2694 Commencer la partie',openHero,'cta');
 if(ti>=0)items.splice(ti,0,go);else items.splice(Math.min(1,items.length),0,go);
 set.apply(null,items);top()}
@@ -52,7 +55,7 @@ var back=document.createElement('div');back.className='fnav';back.appendChild(bt
 var items=[hdr];if(P.hero)items.push(P.hero);items.push(act);inv.forEach(function(k){items.push(k)});items.push(back);
 set.apply(null,items);if(keep!==true)top()}
 function themeStep(){step='theme';css();var P=pieces();if(!P.wrap){return}
-var items=[P.wrap];if(P.code)items.push(P.code);
+var items=[P.wrap];
 items.push(nav(homeStep,'\u25c0 Changer de h\u00e9ros',openHero));set.apply(null,items);top()}
 title=function(){return homeStep()};
 themePick=function(){return step==='hero'?heroStep():themeStep()};
@@ -87,6 +90,7 @@ else{try{var mo=new MutationObserver(function(){if(de.classList.contains('introg
 afterIntro(sweep);
 /* ---------- nouveautes (plus recent en premier) ---------- */
 var NEWS=[
+['1.50.24',['Code bonus d\u00e9plac\u00e9 sur la page d\u2019accueil : un bouton \u00ab Code \u00bb, \u00e0 c\u00f4t\u00e9 d\u2019Options, d\u00e9roule le champ de saisie.']],
 ['1.50.23',['Page du choix du h\u00e9ros all\u00e9g\u00e9e : l\u2019arsenal est cach\u00e9 et s\u2019ouvre avec le bouton \u00ab Arsenal \u00bb, plac\u00e9 \u00e0 c\u00f4t\u00e9 de \u00ab Choisir le th\u00e8me \u00bb.']],
 ['1.50.22',['Mise \u00e0 jour : un \u00e9cran d\u2019attente bloque le jeu jusqu\u2019\u00e0 la fin de l\u2019installation, puis le jeu red\u00e9marre tout seul.','Nouvelle fen\u00eatre \u00ab Nouveaut\u00e9s \u00bb apr\u00e8s chaque mise \u00e0 jour.']],
 ['1.50.21',['Image d\u2019intro : la phrase \u00ab Culture g\u00e9n\u00e9rale vid\u00e9oludique \u00bb est retir\u00e9e.','Nuages du lancement plus transparents, qui s\u2019effacent en fondu vers la droite et sortent enti\u00e8rement de l\u2019\u00e9cran.']],
