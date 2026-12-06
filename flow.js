@@ -1,7 +1,7 @@
-/* v1.50.22 : menu en 3 etapes (accueil, heros + inventaire, theme), boutons pixel art, nuages au lancement. v1.50.22 : mise a jour : un ecran d'attente bloque le jeu pendant toute l'installation d'une nouvelle version (le jeu redemarre ensuite tout seul), puis une fenetre « Nouveautes » resume ce qui a change. Pour ajouter des nouveautes a la prochaine version, ajouter une ligne en tete de la liste NEWS. Aucune regle de jeu n'est modifiee. Si un element attendu est introuvable, l'ancien ecran reste affiche. */
+/* v1.50.23 : menu en 3 etapes (accueil, heros, theme), boutons pixel art, nuages au lancement, ecran d'attente de mise a jour et fenetre Nouveautes. v1.50.23 : page du choix du heros desencombree : l'Arsenal (inventaire et achats du heros) est cache par defaut et ne s'affiche que quand on appuie sur le bouton « Arsenal », a cote du bouton « Choisir le theme » ; l'etat ouvert est conserve apres un achat. Pour ajouter des nouveautes a la prochaine version, ajouter une ligne en tete de la liste NEWS. Aucune regle de jeu n'est modifiee. Si un element attendu est introuvable, l'ancien ecran reste affiche. */
 (function(){
 if(window.__flow||typeof title!=='function'||typeof scr==='undefined')return;window.__flow=1;
-var TT=title,OA=(typeof arsenal==='function')?arsenal:null,step='home';
+var TT=title,OA=(typeof arsenal==='function')?arsenal:null,step='home',invOpen=false;
 var FR='0 -3px 0 #e8e8f4,0 3px 0 #e8e8f4,-3px 0 0 #e8e8f4,3px 0 0 #e8e8f4',FRD='0 -3px 0 #8a96c8,0 3px 0 #8a96c8,-3px 0 0 #8a96c8,3px 0 0 #8a96c8';
 function css(){if(document.getElementById('flowcss'))return;var s=document.createElement('style');s.id='flowcss';
 s.textContent='.fstep{font-size:12px;color:#9aa6c4;margin-bottom:2px}.fnav{display:flex;justify-content:space-between;align-items:stretch;gap:16px;margin:18px 4px 6px}.fnav button.win{margin:0;width:auto;text-align:center}.fnav button.fb{flex:0 0 40%}.fnav button.cta{flex:1}'
@@ -11,8 +11,9 @@ s.textContent='.fstep{font-size:12px;color:#9aa6c4;margin-bottom:2px}.fnav{displ
 +'button.win.cta:active{transform:translateY(3px);background:#27408f;box-shadow:'+FR+',0 4px 0 0 #0c0c24,inset 0 -4px 0 rgba(0,0,0,.3)}'
 +'.fnav button.win{min-height:56px;font-size:15px}.fnav button.cta{margin:0;width:auto}'
 +'.fnav button.fb,.tiles button.win.tile{background:#10142a;color:#e8e8f4;box-shadow:'+FRD+',0 7px 0 0 #0c0c24;font-size:14px}'
-+'.fnav button.fb{display:flex;align-items:center}'
++'.fnav button.fb{display:flex;align-items:center}.fnav button.fa{justify-content:center;text-align:center}'
 +'.fnav button.fb:active,.tiles button.win.tile:active{transform:translateY(3px);background:#1b2348;box-shadow:'+FRD+',0 4px 0 0 #0c0c24}'
++'.fnav button.fb.on{background:#1b2348;color:#ffd24a}'
 +'.tiles button.win.tile{min-height:72px;padding:8px 2px}.tiles button.win.tile b{text-shadow:none}'
 +'.fnav button.win::before,button.win.cta::before{content:none}'
 +'.fov{position:fixed;left:0;top:0;right:0;bottom:0;z-index:10000;background:rgba(4,6,26,.94);display:flex;align-items:center;justify-content:center;padding:18px}'
@@ -35,22 +36,27 @@ function homeStep(){step='home';css();var P=pieces(),items=P.rest,ti=-1,i;
 items.forEach(function(k,j){if(isCls(k,'tiles')){ti=j;
 [].slice.call(k.querySelectorAll('button')).forEach(function(b){if(/Arsenal|Accueil/.test(b.textContent||''))b.parentNode.removeChild(b)});
 k.className+=' f3'}});
-var go=btn('\u2694 Commencer la partie',heroStep,'cta');
+var go=btn('\u2694 Commencer la partie',openHero,'cta');
 if(ti>=0)items.splice(ti,0,go);else items.splice(Math.min(1,items.length),0,go);
 set.apply(null,items);top()}
 function fixDesc(h){if(!h)return;[].slice.call(h.querySelectorAll('.dim')).forEach(function(d){if(/p\u00e9es et boucliers/.test(d.textContent||''))d.textContent='Agile et rus\u00e9, ma\u00eetre des dagues. \u00c9quip\u00e9 de dagues et de capes.'})}
-function heroStep(){step='hero';css();var P=pieces(),inv=[];
-if(OA){try{OA();inv=[].slice.call(scr.children).filter(function(k){return !(k.querySelector&&k.querySelector('.hrow'))&&!/Menu principal|Retour|\u25c0/.test(k.textContent||'')})}catch(e){inv=[]}}
+function openHero(){invOpen=false;heroStep()}
+function toggleInv(){invOpen=!invOpen;heroStep(true)}
+function heroStep(keep){step='hero';css();var P=pieces(),inv=[];
+if(OA&&invOpen){try{OA();inv=[].slice.call(scr.children).filter(function(k){return !(k.querySelector&&k.querySelector('.hrow'))&&!/Menu principal|Retour|\u25c0/.test(k.textContent||'')})}catch(e){inv=[]}}
 fixDesc(P.hero);
-var hdr=box('<div class="fstep">\u00c9tape 2 sur 3</div><h2>\ud83e\uddd9 Choisis ton h\u00e9ros</h2><div class="dim">Son inventaire et ce que tu peux acheter s\u2019affichent juste en dessous.</div>');
-var items=[hdr];if(P.hero)items.push(P.hero);inv.forEach(function(k){items.push(k)});
-items.push(nav(homeStep,'Choisir le th\u00e8me \u25b6',themeStep));set.apply(null,items);top()}
+var hdr=box('<div class="fstep">\u00c9tape 2 sur 3</div><h2>\ud83e\uddd9 Choisis ton h\u00e9ros</h2><div class="dim">Appuie sur \u00ab Arsenal \u00bb pour voir l\u2019inventaire du h\u00e9ros et ce que tu peux acheter.</div>');
+var act=document.createElement('div');act.className='fnav';
+act.appendChild(btn('\ud83d\udee1 '+(invOpen?'Masquer l\u2019arsenal':'Arsenal'),toggleInv,'fb fa'+(invOpen?' on':'')));act.appendChild(btn('Choisir le th\u00e8me \u25b6',themeStep,'cta'));
+var back=document.createElement('div');back.className='fnav';back.appendChild(btn('\ud83c\udfe0 Accueil',homeStep,'fb'));
+var items=[hdr];if(P.hero)items.push(P.hero);items.push(act);inv.forEach(function(k){items.push(k)});items.push(back);
+set.apply(null,items);if(keep!==true)top()}
 function themeStep(){step='theme';css();var P=pieces();if(!P.wrap){return}
 var items=[P.wrap];if(P.code)items.push(P.code);
-items.push(nav(homeStep,'\u25c0 Changer de h\u00e9ros',heroStep));set.apply(null,items);top()}
+items.push(nav(homeStep,'\u25c0 Changer de h\u00e9ros',openHero));set.apply(null,items);top()}
 title=function(){return homeStep()};
 themePick=function(){return step==='hero'?heroStep():themeStep()};
-arsenal=function(){if(step==='hero')return heroStep();return OA?OA.apply(this,arguments):undefined};
+arsenal=function(){if(step==='hero')return heroStep(true);return OA?OA.apply(this,arguments):undefined};
 if(typeof startQuiz==='function'){var oq=startQuiz;startQuiz=function(){step='play';return oq.apply(this,arguments)}}
 css();
 /* ---------- envolee de nuages translucides au lancement ---------- */
@@ -81,6 +87,7 @@ else{try{var mo=new MutationObserver(function(){if(de.classList.contains('introg
 afterIntro(sweep);
 /* ---------- nouveautes (plus recent en premier) ---------- */
 var NEWS=[
+['1.50.23',['Page du choix du h\u00e9ros all\u00e9g\u00e9e : l\u2019arsenal est cach\u00e9 et s\u2019ouvre avec le bouton \u00ab Arsenal \u00bb, plac\u00e9 \u00e0 c\u00f4t\u00e9 de \u00ab Choisir le th\u00e8me \u00bb.']],
 ['1.50.22',['Mise \u00e0 jour : un \u00e9cran d\u2019attente bloque le jeu jusqu\u2019\u00e0 la fin de l\u2019installation, puis le jeu red\u00e9marre tout seul.','Nouvelle fen\u00eatre \u00ab Nouveaut\u00e9s \u00bb apr\u00e8s chaque mise \u00e0 jour.']],
 ['1.50.21',['Image d\u2019intro : la phrase \u00ab Culture g\u00e9n\u00e9rale vid\u00e9oludique \u00bb est retir\u00e9e.','Nuages du lancement plus transparents, qui s\u2019effacent en fondu vers la droite et sortent enti\u00e8rement de l\u2019\u00e9cran.']],
 ['1.50.20',['Brigand : son saut de vol par attaque le fait atterrir au m\u00eame niveau que l\u2019ennemi.','Le mot \u00ab potion \u00bb affich\u00e9 sur la sc\u00e8ne est plus petit et plus discret.']],
