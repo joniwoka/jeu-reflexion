@@ -1,7 +1,7 @@
-/* Sprites v1.36.1 : planches PNG (8 images 56x46), arme toujours visible, heros a gauche dans les menus, sort "Pluie d'etoiles" securise ; v1.49.7 : la pluie d'etoiles tombe de la gauche vers la droite ; v1.49.17 : le mage lance une boule d'energie sur place (attaque classique) au lieu de foncer et de frapper ; v1.49.18 : boule visee au centre reel de l'ennemi, traine en comete ; v1.49.20 : le pendentif cyan du collier de fuite n'est plus dessine sur les heros */
+/* Sprites v1.36.1 : planches PNG (8 images 56x46), arme toujours visible, heros a gauche dans les menus, sort "Pluie d'etoiles" securise ; v1.49.7 : la pluie d'etoiles tombe de la gauche vers la droite ; v1.49.17 : le mage lance une boule d'energie sur place (attaque classique) au lieu de foncer et de frapper ; v1.49.18 : boule visee au centre reel de l'ennemi, traine en comete ; v1.49.20 : le pendentif cyan du collier de fuite n'est plus dessine sur les heros ; v1.50.28 : ORB (halo et depart de la boule du mage) recale sur le haut du sceptre de la nouvelle planche de la mage */
 (function(){
 var CW=56,CH=46,SH={},need=2;
-var ORB={0:[29,24],1:[27,20],2:[27,21],3:[27,21],4:[29,21],5:[31,14],6:[35,17],7:[31,25]};
+var ORB={0:[32,28],1:[29,24],2:[29,24],3:[30,20],4:[32,26],5:[10,3],6:[49,21],7:[49,21]};
 var BLD={0:[25,28],1:[25,28],2:[27,28],3:[26,28],4:[27,28],5:[20,8],6:[42,29],7:[40,30]};
 function done(){if(--need<=0&&window.__heroOpen)window.__heroOpen()}
 function load(k){var im=new Image();im.onload=function(){SH[k]=im;done()};im.onerror=function(){if(window.showErr)showErr('sprite '+k+' introuvable');done()};im.src='hero_'+k+'.png?v='+(self.APP_VERSION||'0')}
