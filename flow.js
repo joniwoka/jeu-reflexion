@@ -1,4 +1,4 @@
-/* v1.50.24 : menu en 3 etapes (accueil, heros, theme), boutons pixel art, nuages au lancement, ecran d'attente de mise a jour et fenetre Nouveautes, arsenal masque sur la page du heros. v1.50.24 : le code bonus quitte la page du choix du theme et passe sur la page d'accueil : un bouton « Code » place a cote d'Options deroule (ou replie) le champ de saisie du code. Pour ajouter des nouveautes a la prochaine version, ajouter une ligne en tete de la liste NEWS. Aucune regle de jeu n'est modifiee. Si un element attendu est introuvable, l'ancien ecran reste affiche. */
+/* v1.50.31 : menu en 3 etapes (accueil, heros, theme), boutons pixel art, nuages au lancement, ecran d'attente de mise a jour et fenetre Nouveautes, arsenal masque sur la page du heros, code bonus sur l'accueil. v1.50.31 : la fenetre Nouveautes decrit maintenant les versions 1.50.25 a 1.50.31 (jusqu'a 8 versions listees) ; la tuile du test civique (joueur test) annonce 253 questions au lieu de 200. Pour ajouter des nouveautes a la prochaine version, ajouter une ligne en tete de la liste NEWS. Aucune regle de jeu n'est modifiee. Si un element attendu est introuvable, l'ancien ecran reste affiche. */
 (function(){
 if(window.__flow||typeof title!=='function'||typeof scr==='undefined')return;window.__flow=1;
 var TT=title,OA=(typeof arsenal==='function')?arsenal:null,step='home',invOpen=false;
@@ -62,6 +62,9 @@ themePick=function(){return step==='hero'?heroStep():themeStep()};
 arsenal=function(){if(step==='hero')return heroStep(true);return OA?OA.apply(this,arguments):undefined};
 if(typeof startQuiz==='function'){var oq=startQuiz;startQuiz=function(){step='play';return oq.apply(this,arguments)}}
 css();
+/* tuile du test civique : 253 questions */
+function fixCivic(){try{[].slice.call(scr.querySelectorAll('.qzs')).forEach(function(e){var t=e.textContent||'';if(t.indexOf('200 questions')>=0)e.textContent=t.replace('200 questions','253 questions')})}catch(e){}}
+try{new MutationObserver(fixCivic).observe(scr,{childList:true})}catch(e){}
 /* ---------- envolee de nuages translucides au lancement ---------- */
 var CL=[[.90,46,0,1500],[.45,30,150,1250],[.70,52,350,1700],[.20,34,500,1350],[0,26,250,1100],[.55,40,650,1550],[.12,22,800,1200]],BASE=.34;
 function bumps(r){return [[0,0,r],[-r*.8,r*.25,r*.7],[r*.85,r*.2,r*.75],[-r*.3,-r*.35,r*.6],[r*.35,-r*.45,r*.55]]}
@@ -90,6 +93,13 @@ else{try{var mo=new MutationObserver(function(){if(de.classList.contains('introg
 afterIntro(sweep);
 /* ---------- nouveautes (plus recent en premier) ---------- */
 var NEWS=[
+['1.50.31',['La fen\u00eatre \u00ab Nouveaut\u00e9s \u00bb d\u00e9crit de nouveau toutes les versions.','La tuile du test civique annonce 253 questions.']],
+['1.50.30',['Test civique : 53 questions de mise en situation (harc\u00e8lement, secours, discriminations, travail, vote, justice, la\u00efcit\u00e9\u2026), soit 253 questions au total.']],
+['1.50.29',['Attaque \u00e9l\u00e9mentaire du paladin et de la mage : le h\u00e9ros reste sur place, un halo incandescent sort de son arme, puis une boule de lumi\u00e8re part vers l\u2019ennemi.']],
+['1.50.28',['Mage : le halo de lumi\u00e8re est plac\u00e9 sur le haut du sceptre dans toutes les images.']],
+['1.50.27',['Mage : nouvelle planche de sprites en pixel art.']],
+['1.50.26',['Paladin : \u00e9p\u00e9e plus longue.','Marche plus fluide pour les h\u00e9ros.']],
+['1.50.25',['Paladin : nouvelle planche de sprites en pixel art, avec une seule \u00e9p\u00e9e visible sur toutes les images.']],
 ['1.50.24',['Code bonus d\u00e9plac\u00e9 sur la page d\u2019accueil : un bouton \u00ab Code \u00bb, \u00e0 c\u00f4t\u00e9 d\u2019Options, d\u00e9roule le champ de saisie.']],
 ['1.50.23',['Page du choix du h\u00e9ros all\u00e9g\u00e9e : l\u2019arsenal est cach\u00e9 et s\u2019ouvre avec le bouton \u00ab Arsenal \u00bb, plac\u00e9 \u00e0 c\u00f4t\u00e9 de \u00ab Choisir le th\u00e8me \u00bb.']],
 ['1.50.22',['Mise \u00e0 jour : un \u00e9cran d\u2019attente bloque le jeu jusqu\u2019\u00e0 la fin de l\u2019installation, puis le jeu red\u00e9marre tout seul.','Nouvelle fen\u00eatre \u00ab Nouveaut\u00e9s \u00bb apr\u00e8s chaque mise \u00e0 jour.']],
@@ -107,7 +117,7 @@ try{last=localStorage.getItem('qsv_lastver')}catch(e){}
 try{localStorage.setItem('qsv_lastver',cur)}catch(e){}
 if(last===cur)return;
 if(!last){var old=false;try{old=!!(S&&((S.best|0)>0||(S.gold|0)>0||(S.items&&S.items.length)||(S.unlocked&&S.unlocked.length)))}catch(e){}if(!old)return;last='0.0.0'}
-list=NEWS.filter(function(n){return vcmp(n[0],last)>0&&vcmp(n[0],cur)<=0}).slice(0,4);if(!list.length)return;
+list=NEWS.filter(function(n){return vcmp(n[0],last)>0&&vcmp(n[0],cur)<=0}).slice(0,8);if(!list.length)return;
 html='<h2>\u2728 Mise \u00e0 jour install\u00e9e</h2><div class="dim">Version '+esc2(cur)+(last!=='0.0.0'?' (depuis la '+esc2(last)+')':'')+'</div>';
 for(i=0;i<list.length;i++){html+='<div class="fv">Version '+esc2(list[i][0])+'</div><ul>';for(j=0;j<list[i][1].length;j++)html+='<li>'+esc2(list[i][1][j])+'</li>';html+='</ul>'}
 var o=modal(html,'fnews');var b=btn('\u25b6 Continuer',function(){if(o.parentNode)o.parentNode.removeChild(o)},'cta');o.firstChild.appendChild(b)}catch(e){}}
