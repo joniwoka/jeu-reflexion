@@ -1,9 +1,9 @@
-/* v1.50.34 : heros « Lutin de Noel » (S.hero==='elf'). (1) Debloque avec le code NOEL (S.elf, sauvegarde du joueur) ; une carte « Lutin de Noel » apparait alors dans le choix du heros. (2) Arme : hache ; Arsenal du lutin : haches et bonnets (noms, descriptions et icones pixel art). (3) Attaque speciale, une chance sur deux : (a) TRAINEAU DU PERE NOEL : le traineau et ses rennes traversent la scene sombre et lancent 8 projectiles (cadeaux et boules de Noel) qui grossissent en approchant de l'ecran (zoom) puis explosent sur l'ennemi en grosses explosions etoilees ; (b) ASSAUT DES RENNES : cinq rennes, au premier plan et en grand, foncent sur l'ennemi, bondissent dessus et le font exploser. Effet de jeu identique au sort elementaire (l'ennemi est tue, le dragon perd la moitie de sa vie). (4) Halo de lumiere sur la hache pendant les attaques. La planche de sprites est dans heroelf.js. Charge par version.js avant flow.js. Aucune regle de jeu n'est modifiee pour les autres heros. */
+/* v1.50.36 : heros « Lutin de Noel » (S.hero==='elf'). (1) Debloque avec le code NOEL (S.elf, sauvegarde du joueur) ; une carte « Lutin de Noel » apparait alors dans le choix du heros. (2) Arme : hache ; Arsenal du lutin : haches et bonnets (noms, descriptions et icones pixel art). (3) Attaque speciale, une chance sur deux : (a) TRAINEAU DU PERE NOEL : le traineau et ses rennes traversent la scene sombre et lancent 8 projectiles (cadeaux et boules de Noel) qui grossissent en approchant de l'ecran (zoom) puis explosent sur l'ennemi en grosses explosions etoilees ; (b) ASSAUT DES RENNES : cinq rennes, au premier plan et en grand, foncent sur l'ennemi, bondissent dessus et le font exploser. Effet de jeu identique au sort elementaire (l'ennemi est tue, le dragon perd la moitie de sa vie). v1.50.36 : l'attaque speciale n'est plus decrite dans le jeu (carte du heros, bouton, arsenal) : elle reste une surprise. (4) Halo de lumiere sur la hache pendant les attaques. La planche de sprites est dans heroelf.js. Charge par version.js avant flow.js. Aucune regle de jeu n'est modifiee pour les autres heros. */
 (function(){
 if(window.__he2)return;window.__he2=1;
 var AX=[[24,36],[22,36],[21,35],[23,35],[20,34],[19,17],[33,33],[33,33]];
 var BLD={0:[25,28],1:[25,28],2:[27,28],3:[26,28],4:[27,28],5:[20,8],6:[42,29],7:[40,30]};
-var DESC='Petit mais vaillant lutin du Père Noël. Il manie la hache et appelle le traîneau du Père Noël ou une horde de rennes.';
+var DESC='Petit mais vaillant lutin du Père Noël. Il manie la hache et cache une attaque spéciale surprise.';
 var SLG=[26,30,34,38,42,46,50,54],GC=['#e03030','#30a850','#3070e0','#f0c040','#c040c0','#40c0d0','#e07020','#ffffff'],HY=[170,160,174,156,166],SL=null,HL=null,inD=0,oD=null,oR=null,odh=null;
 function elf(){try{return S.hero==='elf'}catch(e){return false}}
 /* ---------- code NOEL ---------- */
@@ -120,11 +120,11 @@ info.innerHTML+='<hr><span class="gold">'+(herd?'🦌 Une horde de rennes de No�
 save();try{hud(prog())}catch(e){}}
 function decorateAsk(){if(!elf()||!run||SL)return;
 var sp=[].slice.call(scr.children).filter(function(b){return b.tagName==='BUTTON'&&/SORT/.test(b.innerHTML)})[0];
-if(sp)sp.innerHTML='🎅 <b>ATTAQUE DE NOËL</b> <span class="dim">(traîneau du Père Noël ou assaut des rennes, une chance sur deux : '+(run.boss?'retire la moitié de la vie du dragon':'tue l’ennemi sans question')+')</span>'}
+if(sp)sp.innerHTML='🎅 <b>ATTAQUE SPÉCIALE</b> <span class="dim">(surprise de Noël : '+(run.boss?'retire la moitié de la vie du dragon':'tue l’ennemi sans question')+')</span>'}
 /* ---------- Arsenal du lutin : haches et bonnets ---------- */
 var EN={sw1:'Hache d’acier',sw2:'Hache du dragon',sw3:'Hache runique',sh1:'Bonnet de feutre',sh2:'Bonnet givré',sh3:'Bonnet du Pôle'},EIDS=['sw1','sw2','sw3','sw4','sw5','sh1','sh2','sh3'];
 function eName(id,t){return EN[id]||String(t).replace(/^(Épée|Lame)/,'Hache').replace(/^Bouclier/,'Bonnet')}
-function eDesc(d){return String(d||'').replace(/bouclier de chêne/gi,'bonnet de feutre').replace(/\b[lL][’']épée/g,'la hache').replace(/\bboucliers?\b/gi,'bonnet').replace(/\bépées?\b/gi,'hache').replace(/sort élémentaire/gi,'attaque de Noël')}
+function eDesc(d){return String(d||'').replace(/bouclier de chêne/gi,'bonnet de feutre').replace(/\b[lL][’']épée/g,'la hache').replace(/\bboucliers?\b/gi,'bonnet').replace(/\bépées?\b/gi,'hache').replace(/sort élémentaire/gi,'attaque spéciale')}
 function swapIn(){var sv={},i,id;for(i=0;i<EIDS.length;i++){id=EIDS[i];if(typeof CAT==='undefined'||!CAT[id])continue;sv[id]={t:CAT[id].t,d:CAT[id].d,ico:(typeof ICO==='object'?ICO[id]:undefined)};
 CAT[id].t=eName(id,CAT[id].t);CAT[id].d=eDesc(CAT[id].d);
 try{if(typeof ICF==='object'&&ICF['e'+id]&&typeof mkIc==='function')ICO[id]=mkIc('e'+id)}catch(e){}}return sv}

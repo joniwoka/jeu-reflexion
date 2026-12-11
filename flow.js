@@ -1,4 +1,4 @@
-/* v1.50.35 : menu en 3 etapes (accueil, heros, theme), boutons pixel art, nuages au lancement, ecran d'attente de mise a jour et fenetre Nouveautes, arsenal masque sur la page du heros, code bonus sur l'accueil. v1.50.35 : la fenetre Nouveautes decrit maintenant aussi les versions 1.50.32 a 1.50.35 (jusqu'a 8 versions listees) ; la tuile du test civique (joueur test) annonce 253 questions. Pour ajouter des nouveautes a la prochaine version, ajouter une ligne en tete de la liste NEWS. Aucune regle de jeu n'est modifiee. Si un element attendu est introuvable, l'ancien ecran reste affiche. */
+/* v1.50.36 : menu en 3 etapes (accueil, heros, theme), boutons pixel art, nuages au lancement, ecran d'attente de mise a jour et fenetre Nouveautes, arsenal masque sur la page du heros, code bonus sur l'accueil. v1.50.36 : la fenetre Nouveautes ne decrit plus l'attaque speciale du lutin de Noel (surprise) ; elle liste jusqu'a 8 versions ; la tuile du test civique (joueur test) annonce 253 questions. Pour ajouter des nouveautes a la prochaine version, ajouter une ligne en tete de la liste NEWS. Aucune regle de jeu n'est modifiee. Si un element attendu est introuvable, l'ancien ecran reste affiche. */
 (function(){
 if(window.__flow||typeof title!=='function'||typeof scr==='undefined')return;window.__flow=1;
 var TT=title,OA=(typeof arsenal==='function')?arsenal:null,step='home',invOpen=false;
@@ -93,9 +93,10 @@ else{try{var mo=new MutationObserver(function(){if(de.classList.contains('introg
 afterIntro(sweep);
 /* ---------- nouveautes (plus recent en premier) ---------- */
 var NEWS=[
+['1.50.36',['L’attaque spéciale du lutin de Noël n’est plus décrite dans le jeu : elle reste une surprise.']],
 ['1.50.35',['La fenêtre « Nouveautés » décrit maintenant les versions 1.50.32 à 1.50.35.']],
-['1.50.34',['Attaque de Noël du lutin plus spectaculaire : le traîneau du Père Noël lance des cadeaux et des boules de Noël qui grossissent en approchant, avec de grosses explosions étoilées.','Nouvelle seconde attaque, une fois sur deux : un assaut de rennes de Noël au premier plan.']],
-['1.50.33',['Nouveau héros : le lutin de Noël, plus petit que les autres et armé d’une hache. Il se débloque avec le code NOEL, puis se choisit dans le choix du héros.','Son attaque spéciale : le traîneau du Père Noël fonce et lance des cadeaux qui explosent sur l’ennemi.','Son arsenal : haches et bonnets.']],
+['1.50.34',['Attaque spéciale du lutin de Noël plus spectaculaire, avec une variante surprise.']],
+['1.50.33',['Nouveau héros : le lutin de Noël, plus petit que les autres et armé d’une hache. Il se débloque avec le code NOEL, puis se choisit dans le choix du héros.','Son attaque spéciale est une surprise.','Son arsenal : haches et bonnets.']],
 ['1.50.32',['La page « Qui joue ? » n’affiche plus le héros.','Nouvelle musique épique pendant le choix du héros, de l’arsenal et du thème.']],
 ['1.50.31',['La fen\u00eatre \u00ab Nouveaut\u00e9s \u00bb d\u00e9crit de nouveau toutes les versions.','La tuile du test civique annonce 253 questions.']],
 ['1.50.30',['Test civique : 53 questions de mise en situation (harc\u00e8lement, secours, discriminations, travail, vote, justice, la\u00efcit\u00e9\u2026), soit 253 questions au total.']],
