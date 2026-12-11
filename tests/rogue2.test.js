@@ -1,4 +1,4 @@
-/* v1.50.16 : brigand : halos par couteau, vol par attaque, Couteau de feu */
+/* v1.50.16 : brigand : halos par couteau, vol par attaque, Couteau de feu. Mis a jour pour v1.50.17 a v1.50.20 : Dague de feu, deux coups puis saut, impact a l'image 56, fin a l'image 100. */
 'use strict';
 const vm = require('vm');
 const { read } = require('./harness');
@@ -45,12 +45,12 @@ test('halos : paladin et mage inchanges (halo d\'origine conserve)', () => {
 });
 const frames = (e, n) => { for (let i = 0; i < n; i++) e.go('scene()'); };
 const kill = (e, rnd) => { e.go('Math.random=function(){return ' + rnd + '}'); const info = e.go('scr.children[0]'); const sp = e.go('scr.children[1]'); sp.fn(); return info; };
-test('vol par attaque : remplace le sort ; la charge retombe, le coup tue l\'ennemi apres l\'animation, bouton Suivant a la fin seulement', () => {
+test('vol par attaque : remplace le sort ; la charge retombe, le coup tue l\'ennemi apres l\'animation (image 56), bouton Suivant a la fin seulement (image 100)', () => {
   const e = boot('rogue'); e.go('ask()'); const sp = e.scr.children[1]; assert.ok(/VOL PAR ATTAQUE/.test(sp.innerHTML) && !/SORT/.test(sp.innerHTML));
   const info = kill(e, 0.5); assert.strictEqual(e.go('run.charge'), 0); assert.strictEqual(e.go('run.specials'), 1); assert.strictEqual(e.go('S.gold'), 10);
   assert.ok(!e.log.includes('ORIG-SPELL')); assert.ok(e.scr.children.every(c => c.disabled || c.className.includes('ans') === false));
-  frames(e, 61); assert.strictEqual(e.go('run.en.hp'), 1, 'pas encore tue'); frames(e, 2); assert.strictEqual(e.go('run.en.hp'), 0); assert.ok(e.log.includes('kill:false'));
-  assert.ok(!e.scr.children.some(c => /Suivant/.test(c.innerHTML)), 'pas de Suivant avant la fin'); frames(e, 40);
+  frames(e, 55); assert.strictEqual(e.go('run.en.hp'), 1, 'pas encore tue'); frames(e, 2); assert.strictEqual(e.go('run.en.hp'), 0); assert.ok(e.log.includes('kill:false'));
+  assert.ok(!e.scr.children.some(c => /Suivant/.test(c.innerHTML)), 'pas de Suivant avant la fin'); frames(e, 44);
   assert.ok(e.scr.children.some(c => /Suivant/.test(c.innerHTML))); assert.strictEqual(e.go('S.gold'), 110); assert.ok(/bourse/.test(info.innerHTML));
 });
 test('vol par attaque : butin 1/5 potion, 3/5 cent pieces d\'or, 1/5 couteau de feu', () => {
@@ -67,12 +67,12 @@ test('vol par attaque : sur le boss, retire 5 PV (la moitie) sans le tuer ; le b
   assert.strictEqual(e.go('run.bossHP'), 5); assert.strictEqual(e.go('run.bossHits'), 2); assert.ok(!e.log.includes('kill:true')); assert.strictEqual(e.go('S.gold'), 130);
   const f = boot('rogue'); f.go("run.boss=true;run.bossHP=5;kind='dragon';ask()"); kill(f, 0.5); frames(f, 100); assert.ok(f.log.includes('kill:true'));
 });
-test('vol par attaque : le heros bondit (hauteur), approche, frappe 3 fois avec des poses differentes, puis revient', () => {
+test('vol par attaque : le heros approche, frappe 2 fois (un coup par dague), bondit, frappe des deux dagues, puis revient', () => {
   const e = boot('rogue'); e.go('ask()'); kill(e, 0.5); const seen = [];
   for (let i = 0; i < 100; i++) { e.go('inner.length=0;drawHero(cx,36,42,2,{pose:"ready",t:5})'); const r = e.go('inner[0]'); seen.push(r); e.go('scene()'); }
   const ys = seen.map(r => r[1]), xs = seen.map(r => r[0]);
   assert.ok(Math.min(...ys) < 42 - 25, 'saut'); assert.ok(Math.max(...xs) > 36 + 100, 'approche de l\'ennemi'); assert.strictEqual(xs[0], 36); assert.ok(xs[99] < 60, 'retour');
-  const pose = (f) => seen[f][3]; assert.ok(pose(20) >= .3 && pose(20) < .55, 'coup 1 : couteau avant'); assert.ok(pose(34) < .3, 'coup 2 : autre couteau'); assert.ok(pose(50) >= .55 && pose(50) < .82, 'coup 3 : les deux');
+  const pose = (f) => seen[f][3]; assert.ok(pose(20) >= .3 && pose(20) < .55, 'coup 1 : couteau avant'); assert.ok(pose(34) < .3, 'coup 2 : autre couteau'); assert.ok(pose(60) >= .55 && pose(60) < .82, 'apres le saut : les deux');
 });
 test('couteau de feu : boutons seulement si possede, brigand et pas encore utilise ; la charge n\'est pas touchee', () => {
   let e = boot('rogue'); e.go('ask()'); assert.strictEqual(e.scr.querySelectorAll('.kfb').length, 0);
@@ -89,8 +89,8 @@ test('couteau de feu : les boutons disparaissent des qu\'on repond ou qu\'on fui
   e = boot('rogue', { owned: ['kf'] }); e.go('ask()'); e.go('flee()'); assert.strictEqual(e.scr.querySelectorAll('.kfb').length, 0);
   e = boot('paladin'); e.go('ask()'); assert.ok(/SORT/.test(e.scr.children[1].innerHTML)); e.scr.children[1].fn(); assert.ok(e.log.includes('ORIG-SPELL'));
 });
-test('couteau de feu : visible dans l\'Arsenal quand il est possede (une seule fois)', () => {
+test('dague de feu : visible dans l\'Arsenal quand elle est possedee (une seule fois)', () => {
   let e = boot('rogue'); e.go('arsenal()'); assert.ok(!e.scr.querySelector('.kfbox'));
-  e = boot('rogue', { owned: ['kf'] }); e.go('arsenal()'); e.go('arsenal()'); assert.strictEqual(e.scr.querySelectorAll('.kfbox').length, 1); assert.ok(/Couteau de feu/.test(e.scr.querySelector('.kfbox').innerHTML)); assert.ok(/Menu principal/.test(e.scr.children[e.scr.children.length - 1].innerHTML));
-  assert.ok(e.go('CAT.kf.t') === 'Couteau de feu');
+  e = boot('rogue', { owned: ['kf'] }); e.go('arsenal()'); e.go('arsenal()'); assert.strictEqual(e.scr.querySelectorAll('.kfbox').length, 1); assert.ok(/Dague de feu/.test(e.scr.querySelector('.kfbox').innerHTML)); assert.ok(/Menu principal/.test(e.scr.children[e.scr.children.length - 1].innerHTML));
+  assert.ok(e.go('CAT.kf.t') === 'Dague de feu');
 });

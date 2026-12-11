@@ -45,7 +45,8 @@ test('mage : la boule part du sceptre et file vers l\'ennemi sans reculer', () =
   const e = boot('mage'); let prev = -1;
   const start = e.run('mageBallPos(.2,36,42,2)');
   [.25, .35, .5, .65, .8].forEach(p => { const b = e.run('mageBallPos(' + p + ',36,42,2)'); assert.ok(b.x > prev, 'recule a p=' + p); prev = b.x; });
-  assert.ok(Math.abs(start.x - (36 + 38 * 2)) < 1, 'depart hors du sceptre : ' + start.x);
+  /* depart = x + (ORB[6][0] + 3) * 2, avec ORB[6][0] = 49 depuis la nouvelle planche de la mage (v1.50.28) */
+  assert.ok(Math.abs(start.x - (36 + 52 * 2)) < 1, 'depart hors du sceptre : ' + start.x);
 });
 test('mage : sans mesure possible, la boule vise le centre theorique de l\'ennemi', () => {
   const e = boot('mage'); const b = e.run('mageBallPos(.8,36,42,2)');

@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const { read, ROOT } = require('./harness');
 
 /* ---- version / manifest ---- */
-test('version.js : format X.Y.Z', () => { assert.ok(/^self\.APP_VERSION='\d+\.\d+\.\d+';?\s*$/.test(read('version.js'))); });
+test('version.js : format X.Y.Z (la premiere ligne definit la version ; la suite charge les scripts complementaires)', () => { assert.ok(/^self\.APP_VERSION='\d+\.\d+\.\d+';/.test(read('version.js'))); });
 test('manifest.json : JSON valide, icone SVG declaree et presente', () => {
   const m = JSON.parse(read('manifest.json'));
   assert.ok(m.name && m.start_url && m.icons.length > 0);
