@@ -1,10 +1,12 @@
-/* v1.50.36 : heros « Lutin de Noel » (S.hero==='elf'). (1) Debloque avec le code NOEL (S.elf, sauvegarde du joueur) ; une carte « Lutin de Noel » apparait alors dans le choix du heros. (2) Arme : hache ; Arsenal du lutin : haches et bonnets (noms, descriptions et icones pixel art). (3) Attaque speciale, une chance sur deux : (a) TRAINEAU DU PERE NOEL : le traineau et ses rennes traversent la scene sombre et lancent 8 projectiles (cadeaux et boules de Noel) qui grossissent en approchant de l'ecran (zoom) puis explosent sur l'ennemi en grosses explosions etoilees ; (b) ASSAUT DES RENNES : cinq rennes, au premier plan et en grand, foncent sur l'ennemi, bondissent dessus et le font exploser. Effet de jeu identique au sort elementaire (l'ennemi est tue, le dragon perd la moitie de sa vie). v1.50.36 : l'attaque speciale n'est plus decrite dans le jeu (carte du heros, bouton, arsenal) : elle reste une surprise. (4) Halo de lumiere sur la hache pendant les attaques. La planche de sprites est dans heroelf.js. Charge par version.js avant flow.js. Aucune regle de jeu n'est modifiee pour les autres heros. */
+/* v1.50.37 : heros « Lutin de Noel » (S.hero==='elf'). (1) Debloque avec le code NOEL (S.elf, sauvegarde du joueur) ; une carte « Lutin de Noel » apparait alors dans le choix du heros. (2) Arme : hache ; Arsenal du lutin : haches et bonnets (noms, descriptions et icones pixel art). (3) Attaque speciale, une chance sur deux : (a) TRAINEAU DU PERE NOEL : le traineau et ses 2 rennes traversent la scene sombre et lancent 8 projectiles (cadeaux et boules de Noel) qui grossissent en approchant de l'ecran (zoom) puis explosent sur l'ennemi en grosses explosions etoilees ; (b) ASSAUT DES RENNES : quatre rennes, au premier plan, foncent sur l'ennemi, bondissent dessus et le font exploser. Effet de jeu identique au sort elementaire (l'ennemi est tue, le dragon perd la moitie de sa vie). v1.50.36 : l'attaque speciale n'est plus decrite dans le jeu : elle reste une surprise. v1.50.37 : les rennes utilisent un sprite pixel art de renne au galop (planche de 4 images de 48x42 px integree en base64, nez rouge lumineux pour le premier) avec une trainee d'etoiles ; ancien dessin conserve en secours si l'image n'est pas chargee. (4) Halo de lumiere sur la hache pendant les attaques. La planche de sprites du lutin est dans heroelf.js. Charge par version.js avant flow.js. Aucune regle de jeu n'est modifiee pour les autres heros. */
 (function(){
 if(window.__he2)return;window.__he2=1;
 var AX=[[24,36],[22,36],[21,35],[23,35],[20,34],[19,17],[33,33],[33,33]];
 var BLD={0:[25,28],1:[25,28],2:[27,28],3:[26,28],4:[27,28],5:[20,8],6:[42,29],7:[40,30]};
 var DESC='Petit mais vaillant lutin du Père Noël. Il manie la hache et cache une attaque spéciale surprise.';
-var SLG=[26,30,34,38,42,46,50,54],GC=['#e03030','#30a850','#3070e0','#f0c040','#c040c0','#40c0d0','#e07020','#ffffff'],HY=[170,160,174,156,166],SL=null,HL=null,inD=0,oD=null,oR=null,odh=null;
+var SLG=[26,30,34,38,42,46,50,54],GC=['#e03030','#30a850','#3070e0','#f0c040','#c040c0','#40c0d0','#e07020','#ffffff'],HY=[170,160,174,156],SL=null,HL=null,inD=0,oD=null,oR=null,odh=null;
+var RS=new Image(),RSOK=0,RW=48,RH=42,RN=[[32,14],[35,15],[27,13],[38,17]];RS.onload=function(){RSOK=1};
+RS.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAAAqCAMAAADS3aTRAAAASFBMVEUAAACvdVKVVjVsOCl7RS2qYz2jXzlZMSNLJhvAjGiJXUSATzcuGRXQqIXp0bcMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC7Ib7MAAAAGHRSTlMA////////////////////AAAAAAAAAACtukRDAAAGc0lEQVR42u1Zi5LbNgw0AVAEX77//9vuUvLlrIdNt+lMZlpezsnIfOwCCxBQbrf/x39ylD8OUdWPZuc/jkC2T/BbwAe9UOofYv9EAoH/DDMCKkFvgQTCJ1oq+hmqNL95FSm3MnQxAymFHFoAZQ+q+q/p7pMFEnKiLm6a04QqUg1hMJUg0/avgb67bR8T+LmAv3OqACAS9jABCUbXkDP+SsIomHKCSEi3PAiEKQJBIFQuSFg4QyGP3VWYkF5CKoKvveZM7DX4LcyEMiiXxiVQqU4uCJ6HseyNz3RMMJwAqkavvYwEHd9CRTkHJCQLcxZVyTJsNEx7+0io9i4oCaFJHogsa3kdPhYg6Fy9eQGYAB/M4B8mysMAdOHb6K8DGF3ghTlbXxhVARx0qztJY+i7BCc1efv6amo1tQn4NiI3SaYxlfnlje50jRQYqqhbyvpGFQziBERfbiY2ZdIaLanid2b26uShu1DMQir5bWKsI+AjdQSfh4lQrqKekqY0RcCyVJMY4lSOUDi4Iuum1cn5bRgkIehg7QsrYpwSKoKFkKL4XJ6LtkScMncVEHhJTicjadSJI7QUc8oCVjWbEWrKkSYNk5CaSpSsHhEN89fZ5uTpKzYadGp2jLTcT6xkA1KKUy5IAgdk6HORuUREr9HJC5w8zbgDPRW0p1zudz2FtPTiUfQgo/vRAXHJHT85xz5rUc0C/BD3dPUrY0GRuHve7/d9HvBmy4JUzesg9h29fO87JAneCrn3HPqFA3I4d3Lpzc5cUO4nCxpV0bXF1NqzA/YMahiQOiDlvg9kzu/1yVmq9Cxyy1VEhns/u4+xqsN7qieiOMmtukCoPSATLVl/GpQjeLLvnIlggShkZGrRrz2YdT7iKQkLaVwBSrbhMjtwyc6Nqg6RDhfnmLsfRHHfXVZSsOBbqD8JrB6oMEcUYSYHEyMk7I19D5JeCZcxn/kfTMkAbrnM51zy/K1nSZF4+sAj7cxGT88QjAuFCgKg7M9JqAdEx8LvA6SDAisSUj+HVPoDP+ZzBVIDptd+TYAruNmvY4eJBh7ern7q5M6kmXy1oKs+hKq1tl31DPxjYEtMEYyNwWnNAbUA/8YXjLON6bG0lwQCmj2ShVBdSIC6y+eL4LJh1EghY2rCSvqZR59ejcQzHGT0AbL5gGTnKYWE4+C7LAZUyyAs/bqkwbl59dnC/XGQyUI893u4SPnU9MAU6WV82CtV+OYAE6GZKA0yyN2uyvOVgBpmwvZApXDii0uLXlrxwKwwUJUROaV3v+j6x/xVFMOiq031vDxmfG8EqOk0aghwvqxz65iPagP7czaiKOmrG+zhY+gNNZ8gbC2SQby6xXTgj7LkUZJlaAmxmTSH2zUBU+ghmsHPA5JdQtKNgElKzLYdrn3ZjFn8NhEH0eDMFK90t2lixQRbqtHNKBnzQUJeLdVBAJE1ImUUcUhXvaRrg64EEqOSBPKLJMr58YHHFuReIWswsEvdbYQpHSTbWscpWaAsO5kqDMeIWg/RKWj2BgPIk1nskgEpIIStcmvJvV6/vPO0CXqp1D7ks9oILf3ZARWWXA20sKUS3Wq4kXO1Has2Jre1StVSBbbk9FhLwkqpl/UnhrcE20Ci5bopoYEGW0xDt4dGG3dG3hiEeiRgm+GxLqElR/YF/j7aMXQc9dhkOWb445kr9FCYgWv7asAXz5CxiscZCS1Jc8bxtXxskceAJwqctVQ4N4xmLJ50rLBZSmxQcQagopURJE9YlZGJNk6RJ3VfFS5PG9XiqaJuHW1xPRMRg0UqWyoMFN7X+QcSSA19yxhKQMkC8RR6DmZKhwVsrLcVA5V7ZcURmI14H8CBh1bdjq2jLsHY1vtFc4Q9VvyAd9mT+PdRjei3vXRYH70hAgK6sufWke9OYH53f34e0L/BbozVtk578gFksNd41HYZxDoUQZGxSb16O4WDHgY4pOTWlCAZzr8Wu1IdTa/zd4NcAMx3MuL7gacaAzuJIgSutZF46ZXUqKV6EenJH+9Z3PZvXB6bs5t+YHEkBX7jL5s6RyRjiusTr/rj0nUEGzIGdnrZ/ruOnfTyzQvwfO9/MMWvzQno8ezX55uXGgwsfzLHj2hyXzX2Ziei8rn/EnhtCjAo068mtl50V1DffoYMTms+Bcrxx2//fKT6GYFh492D9DmQ1trtNw1/I/uTFXtN/h1D/jb8lCMY/AV/XDrk47lZYwAAAABJRU5ErkJggg==';
 function elf(){try{return S.hero==='elf'}catch(e){return false}}
 /* ---------- code NOEL ---------- */
 function hookCode(){if(typeof redeemCode!=='function')return;var orc=redeemCode;
@@ -40,7 +42,23 @@ function geo(){var E=ENM[kind],D=kind==='dragon',ex=D?132:312-E.w*2;return{tx:ex
 function sxf(f){return -92+7*(f-4)}
 function lerp(a,b,u){return a+(b-a)*u}
 function dim(f,k){var a=Math.min(1,f/8)*Math.min(1,(SL.end-f)/10)*.3;if(a<=0)return;cx.globalAlpha=a;R(cx,0,0,W,H,'#0a0640');cx.globalAlpha=1}
-function sleigh(c,x,y,t){var i,k,rx,off;
+function star(c,x,y,r,col){x=Math.round(x);y=Math.round(y);var d,m=Math.round(r*.6);R(c,x-r,y,r*2+1,1,col);R(c,x,y-r,1,r*2+1,col);
+for(d=1;d<=m;d++){R(c,x+d,y+d,1,1,col);R(c,x-d,y+d,1,1,col);R(c,x+d,y-d,1,1,col);R(c,x-d,y-d,1,1,col)}R(c,x-1,y-1,3,3,'#ffffff')}
+function trail(c,x,y,t,n,sp,sz){var k,r;for(k=1;k<=n;k++){r=Math.max(1,Math.round(sz*(1-k/(n+1))));c.globalAlpha=Math.max(0,.95-k*.9/n);
+star(c,x-k*sp,y+Math.round(Math.sin(t/2+k*1.3)*sz*1.2),r,(k+(t>>2))%2?'#fff6a0':'#ffd040');
+if((k+t)%3===0)R(c,Math.round(x-k*sp+sp/2),Math.round(y-sz*2-2),2,2,'#ffffff')}c.globalAlpha=1}
+function reindeerOld(c,x,y,s,t,lead){var off=Math.round(Math.sin(t/1.4)*3);c.save();c.translate(Math.round(x),Math.round(y));c.scale(s,s);
+R(c,-2,-13,3,3,'#e8e0d0');R(c,0,-14,15,7,'#8a5a30');R(c,0,-14,15,2,'#a87040');R(c,6,-14,2,7,'#f0c040');R(c,6,-8,2,2,'#ffe060');
+R(c,12,-20,6,8,'#8a5a30');R(c,16,-18,4,3,'#a87040');R(c,17,-19,1,1,'#202020');R(c,19,-17,2,2,lead?'#ff2020':'#3a2418');
+R(c,13,-27,1,7,'#d8c8a0');R(c,15,-26,1,5,'#d8c8a0');R(c,10,-26,4,1,'#d8c8a0');R(c,16,-25,3,1,'#d8c8a0');
+R(c,1+off,-7,2,7,'#6a4020');R(c,4-off,-7,2,7,'#6a4020');R(c,10+off,-7,2,7,'#6a4020');R(c,13-off,-7,2,7,'#6a4020');
+if(lead){c.globalAlpha=.5;disc(c,20,-16,5,'#ff3030');c.globalAlpha=1}
+c.restore()}
+function deer(c,x,y,s,t,lead){if(!RSOK)return reindeerOld(c,x,y,s*1.5,t,lead);
+var f=Math.floor(t/2)&3,dx=Math.round(x),dy=Math.round(y-RH*s);c.imageSmoothingEnabled=false;
+c.drawImage(RS,f*RW,0,RW,RH,dx,dy,Math.round(RW*s),Math.round(RH*s));
+if(lead){c.globalAlpha=.4+.15*Math.sin(t/3);disc(c,Math.round(dx+RN[f][0]*s),Math.round(dy+RN[f][1]*s),Math.round(4*s)+1,'#ff3030');c.globalAlpha=1}}
+function sleigh(c,x,y,t){var i,k,rx;
 R(c,x-2,y,38,2,'#d8b040');R(c,x+31,y-3,4,3,'#d8b040');R(c,x+34,y-5,2,3,'#f0d060');
 R(c,x+2,y-12,28,10,'#c01820');R(c,x+2,y-12,28,2,'#e84040');R(c,x+2,y-3,28,2,'#801010');R(c,x+2,y-8,28,1,'#f0c040');
 R(c,x+27,y-16,5,6,'#c01820');R(c,x-2,y-17,5,10,'#c01820');R(c,x-2,y-17,5,2,'#e84040');
@@ -50,29 +68,16 @@ R(c,x+19,y-16,4,4,'#3070e0');R(c,x+20,y-16,1,4,'#f0f0f0');
 R(c,x+20,y-22,7,10,'#d02020');R(c,x+21,y-27,5,5,'#f4c8a0');R(c,x+21,y-24,5,3,'#ffffff');R(c,x+24,y-26,1,1,'#202020');
 R(c,x+20,y-31,7,4,'#d02020');R(c,x+19,y-28,9,2,'#ffffff');R(c,x+26,y-32,3,3,'#ffffff');
 R(c,x+25,y-18,6,2,'#d02020');R(c,x+30,y-19,2,3,'#f4c8a0');
-for(i=0;i<2;i++){rx=x+40+i*24;off=Math.round(Math.sin(t/2+i*1.6)*2);
-R(c,x+34,y-10,rx-x-34,1,'#f0c040');
-R(c,rx,y-13,15,7,'#8a5a30');R(c,rx,y-13,15,2,'#a87040');R(c,rx-2,y-12,3,3,'#a87040');
-R(c,rx+12,y-19,6,8,'#8a5a30');R(c,rx+16,y-17,4,3,'#a87040');R(c,rx+17,y-21,1,1,'#202020');
-R(c,rx+13,y-26,1,7,'#d8c8a0');R(c,rx+15,y-25,1,5,'#d8c8a0');R(c,rx+10,y-25,4,1,'#d8c8a0');R(c,rx+16,y-24,3,1,'#d8c8a0');
-R(c,rx+1+off,y-6,2,6,'#6a4020');R(c,rx+4-off,y-6,2,6,'#6a4020');R(c,rx+10+off,y-6,2,6,'#6a4020');R(c,rx+13-off,y-6,2,6,'#6a4020');
-if(i===1){c.globalAlpha=.4+.2*Math.sin(t/3);disc(c,rx+19,y-15,5,'#ff3030');c.globalAlpha=1;R(c,rx+19,y-16,2,2,'#ff2020')}}
-for(k=1;k<=10;k++){c.globalAlpha=Math.max(0,.7-k*.07);R(c,x-4-k*6,y-8+Math.round(Math.sin(t/3+k)*3),k%2?3:2,2,k%2?'#ffe060':'#ffffff')}c.globalAlpha=1}
-function reindeer(c,x,y,s,t,lead){var off=Math.round(Math.sin(t/1.4)*3);c.save();c.translate(Math.round(x),Math.round(y));c.scale(s,s);
-R(c,-2,-13,3,3,'#e8e0d0');R(c,0,-14,15,7,'#8a5a30');R(c,0,-14,15,2,'#a87040');R(c,6,-14,2,7,'#f0c040');R(c,6,-8,2,2,'#ffe060');
-R(c,12,-20,6,8,'#8a5a30');R(c,16,-18,4,3,'#a87040');R(c,17,-19,1,1,'#202020');R(c,19,-17,2,2,lead?'#ff2020':'#3a2418');
-R(c,13,-27,1,7,'#d8c8a0');R(c,15,-26,1,5,'#d8c8a0');R(c,10,-26,4,1,'#d8c8a0');R(c,16,-25,3,1,'#d8c8a0');
-R(c,1+off,-7,2,7,'#6a4020');R(c,4-off,-7,2,7,'#6a4020');R(c,10+off,-7,2,7,'#6a4020');R(c,13-off,-7,2,7,'#6a4020');
-if(lead){c.globalAlpha=.5;disc(c,20,-16,5,'#ff3030');c.globalAlpha=1}
-c.restore()}
+for(i=0;i<2;i++){rx=x+40+i*(RSOK?52:24);
+R(c,x+34,y-10,rx-x-34+(RSOK?8:0),1,'#f0c040');
+deer(c,rx,y+2,1,t+i*3,i===1)}
+trail(c,x-4,y-10,t,9,11,3)}
 function gift(c,x,y,col,t,s){x=Math.round(x);y=Math.round(y);var h=Math.max(3,Math.round(4*s)),rb=Math.max(2,Math.round(s*1.5));
 R(c,x-h-1,y-h-1,h*2+2,h*2+2,'#0c0c24');R(c,x-h,y-h,h*2,h*2,col);R(c,x-Math.floor(rb/2),y-h,rb,h*2,'#ffffff');R(c,x-h,y-Math.floor(rb/2),h*2,rb,'#ffffff');
 R(c,x-rb-1,y-h-rb,rb,rb,'#ffffff');R(c,x+1,y-h-rb,rb,rb,'#ffffff');if((t>>1)%2)R(c,x-h-3,y-h-3,2,2,'#ffffff')}
 function ball(c,x,y,col,t,s){x=Math.round(x);y=Math.round(y);var r=Math.max(3,Math.round(4*s)),q=Math.max(1,Math.round(s));
 disc(c,x,y,r+1,'#0c0c24');disc(c,x,y,r,col);R(c,x-Math.round(r*.5),y-Math.round(r*.55),q+1,q+1,'#ffffff');R(c,x-r+1,y+Math.round(r*.2),r*2-2,q,'#ffe8a0');
 R(c,x-1,y-r-3,3,3,'#f0c040');R(c,x,y-r-4,1,1,'#f0c040');if((t>>1)%2)R(c,x+r,y-r,2,2,'#ffffff')}
-function star(c,x,y,r,col){x=Math.round(x);y=Math.round(y);var d,m=Math.round(r*.6);R(c,x-r,y,r*2+1,1,col);R(c,x,y-r,1,r*2+1,col);
-for(d=1;d<=m;d++){R(c,x+d,y+d,1,1,col);R(c,x-d,y+d,1,1,col);R(c,x+d,y-d,1,1,col);R(c,x-d,y-d,1,1,col)}R(c,x-1,y-1,3,3,'#ffffff')}
 function boom(c,x,y,age,sz){var a=1-age/16,k,ang,d,r,SC=['#ffe060','#ffffff','#ff5050','#60e060','#ffb030'];if(a<=0)return;x=Math.round(x);y=Math.round(y);
 if(sz>1.5&&age<3){c.globalAlpha=.4*(1-age/3);R(c,0,0,W,H,'#fff6c0');c.globalAlpha=1}
 c.globalAlpha=a*.8;disc(c,x,y,Math.round((6+age*2.4)*sz),'#ff7a20');
@@ -97,15 +102,14 @@ if(u>=0&&u<1){s=lerp(.8,2.8,u*u);x=lerp(q.x0,q.tx,u);y=lerp(q.y0,q.ty,u)-Math.si
 R(cx,Math.round(x-12*u*4),Math.round(y+2),Math.round(10*u*4),1,'#ffe060');
 if(i%2)ball(cx,x,y,GC[i],t,s);else gift(cx,x,y,GC[i],t,s)}
 else if(u>=1){age=f-f0-13;if(age===0){eflash=i===7?16:8;shk=i===7?22:9;try{sfx(i===7?'special':'block')}catch(e){}}if(age<16)boom(cx,q.tx,q.ty,age,i===7?1.9:1.2)}}}
-function stepHerd(f){var g=geo(),i,j,k,x,y,fx,lift,age,h,ord=[3,1,4,0,2],t=T;dim(f);
+function stepHerd(f){var g=geo(),i,j,k,x,y,fx,lift,age,h,ord=[3,1,0,2],t=T,S2=2;dim(f);
 cx.globalAlpha=.35;for(k=0;k<10;k++)R(cx,((f*34+k*61)%380)-30,96+k*8,26,1,'#ffffff');cx.globalAlpha=1;
-for(j=0;j<5;j++){i=ord[j];x=-76+8*(f-2)-i*30;fx=x+60;lift=Math.round(Math.max(0,30-Math.abs(fx-g.tx-10)*.5));y=HY[i]-lift;
-for(k=1;k<=4;k++){cx.globalAlpha=.5-k*.1;R(cx,Math.round(x-6-k*8),y-4-k*3,5,3,'#c8d0f0')}cx.globalAlpha=1;
-if(x>-90&&x<340)reindeer(cx,x,y,3,t+i*3,i===0);
+for(j=0;j<4;j++){i=ord[j];x=-100+8*(f-2)-i*40;fx=x+RW*S2;lift=Math.round(Math.max(0,30-Math.abs(fx-g.tx-10)*.5));y=HY[i]-lift;
+if(x>-110&&x<340){trail(cx,x+8,y-RH*S2*.5,t+i*5,8,13,4);deer(cx,x,y,S2,t+i*3,i===0)}
 if(SL.h[i]===undefined&&fx>=g.tx-14){SL.h[i]=f}}
-for(i=0;i<5;i++){h=SL.h[i];if(h===undefined)continue;age=f-h;
-if(age===0){eflash=i===4?16:9;shk=i===4?22:10;try{sfx(i===4?'special':'block')}catch(e){}}
-if(age<16)boom(cx,g.tx+((i%2)?8:-8),g.ty+(i-2)*7,age,i===4?1.9:1.3)}}
+for(i=0;i<4;i++){h=SL.h[i];if(h===undefined)continue;age=f-h;
+if(age===0){eflash=i===3?16:9;shk=i===3?22:10;try{sfx(i===3?'special':'block')}catch(e){}}
+if(age<16)boom(cx,g.tx+((i%2)?8:-8),g.ty+(i-1.5)*8,age,i===3?1.9:1.3)}}
 function stepSL(){var f=SL.f;if(SL.v==='herd')stepHerd(f);else stepSleigh(f);
 if(f===SL.tk)endHit();
 if(f>=SL.end){finish();return}
@@ -113,7 +117,7 @@ SL.f++}
 function startSpecial(bs,info,sp,fb){var wasBoss=run.boss,g=wasBoss?30:10,herd=Math.random()<.5;
 bs.forEach(function(b){b.disabled=true});if(sp&&sp.remove)sp.remove();if(fb&&fb.remove)fb.remove();
 run.charge=0;run.specials++;S.gold+=g;run.earned+=g;
-SL={f:0,boss:wasBoss,info:info,g:[],h:[],v:herd?'herd':'sleigh',tk:herd?54:72,end:herd?84:98};
+SL={f:0,boss:wasBoss,info:info,g:[],h:[],v:herd?'herd':'sleigh',tk:herd?60:72,end:herd?90:98};
 try{sfxx('special')}catch(e){}
 fl.push({t:herd?'🦌 ASSAUT DES RENNES !':'🎅 TRAÎNEAU DU PÈRE NOËL !',x:6,y:50,c:'#ffe060',life:90});
 info.innerHTML+='<hr><span class="gold">'+(herd?'🦌 Une horde de rennes de Noël déferle au premier plan et charge l’ennemi ! ':'🎅 Le traîneau du Père Noël fonce et bombarde l’ennemi de cadeaux et de boules de Noël explosifs ! ')+(wasBoss?'Le dragon encaisse un choc colossal.':'L’ennemi est terrassé sans combat.')+' +'+g+' or</span>';
